@@ -51,7 +51,82 @@
   </script>
 </head>
 <body>
-  <div class="app-shell">
+  <!-- Authentication Gate (Login & Self-Registration) -->
+  <section class="auth-gate" id="auth-gate" aria-label="Вход и регистрация">
+    <div class="auth-shell">
+      <div class="auth-aside">
+        <div>
+          <div class="brand-block" style="border-bottom:0;padding:0;margin:0;">
+            <div class="brand-badge" aria-hidden="true">O+</div>
+            <div>
+              <div class="brand-name">OPTIUM+</div>
+              <div class="brand-sub">ФАЙЛ-МЕНЕДЖЕР</div>
+            </div>
+          </div>
+
+          <h2 class="auth-aside-title">Локальная сортировка, поиск и контроль файлов</h2>
+          <p class="auth-aside-desc">
+            Войдите в свой профиль или зарегистрируйте новый — у каждого аккаунта своя база файлов, история операций и сохранённые правила.
+          </p>
+        </div>
+
+        <div class="auth-test-card">
+          <div class="auth-test-label">ТЕСТОВЫЙ ВХОД</div>
+          <div class="auth-test-creds">
+            <span>Логин: <strong>kok</strong></span>
+            <span>Пароль: <strong>1234</strong></span>
+          </div>
+          <button type="button" class="btn btn-lime btn-sm" id="btn-fill-demo" style="width:100%;">Заполнить тестовые данные</button>
+        </div>
+      </div>
+
+      <div class="auth-form-pane">
+        <div class="auth-tabs" role="tablist" aria-label="Выбор режима входа">
+          <button type="button" class="auth-tab active" data-auth-mode="login" id="auth-tab-login" role="tab" aria-selected="true">Вход</button>
+          <button type="button" class="auth-tab" data-auth-mode="register" id="auth-tab-register" role="tab" aria-selected="false">Регистрация</button>
+        </div>
+
+        <div class="auth-error" id="auth-error" role="alert"></div>
+        <div class="auth-success" id="auth-success" role="status"></div>
+
+        <!-- Login Form -->
+        <form class="auth-form" id="login-form" autocomplete="on">
+          <div class="field-row">
+            <label class="field-label" for="login-username">Логин</label>
+            <input type="text" class="input" id="login-username" name="username" placeholder="Введите логин (например, kok)" required autocomplete="username">
+          </div>
+          <div class="field-row">
+            <label class="field-label" for="login-password">Пароль</label>
+            <input type="password" class="input" id="login-password" name="password" placeholder="Введите пароль" required autocomplete="current-password">
+          </div>
+          <button type="submit" class="btn btn-primary" id="btn-login-submit" style="height:40px;width:100%;margin-top:4px;">Войти в Optium+</button>
+        </form>
+
+        <!-- Registration Form -->
+        <form class="auth-form" id="register-form" style="display:none;" autocomplete="off">
+          <div class="field-row">
+            <label class="field-label" for="reg-name">Имя (необязательно)</label>
+            <input type="text" class="input" id="reg-name" placeholder="Как к вам обращаться">
+          </div>
+          <div class="field-row">
+            <label class="field-label" for="reg-username">Логин</label>
+            <input type="text" class="input" id="reg-username" placeholder="Придумайте логин (от 3 символов)" required minlength="3">
+          </div>
+          <div class="field-row">
+            <label class="field-label" for="reg-password">Пароль</label>
+            <input type="password" class="input" id="reg-password" placeholder="Минимум 4 символа" required minlength="4">
+          </div>
+          <div class="field-row">
+            <label class="field-label" for="reg-password2">Повторите пароль</label>
+            <input type="password" class="input" id="reg-password2" placeholder="Повторите пароль" required minlength="4">
+          </div>
+          <button type="submit" class="btn btn-primary" id="btn-reg-submit" style="height:40px;width:100%;margin-top:4px;">Создать аккаунт</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <div class="app-shell locked" id="app-shell">
     <!-- Left Navigation Sidebar (mirrors MainForm.cs BuildNavigation) -->
     <aside class="app-sidebar" aria-label="Навигация Optium+">
       <div class="brand-block">
@@ -114,6 +189,16 @@
       </nav>
 
       <div class="sidebar-footer">
+        <div class="user-card" id="sidebar-user-card">
+          <div class="user-card-left">
+            <div class="user-avatar" id="user-avatar">K</div>
+            <div style="min-width:0;">
+              <div class="user-name" id="user-display-name">kok</div>
+              <div class="user-role" id="user-login-tag">@kok</div>
+            </div>
+          </div>
+          <button type="button" class="logout-btn" id="btn-logout">Выйти</button>
+        </div>
         <div class="local-status-box">
           <div class="local-status-title">СОРТИРОВКА НА ЭТОМ ПК</div>
           <div class="local-status-desc" id="sidebar-engine-info">

@@ -213,9 +213,62 @@
     };
   }
 
-  function loadState() {
+  const USERS_KEY = 'optium_users_v1';
+  const SESSION_KEY = 'optium_session_v1';
+  let currentUser = null;
+
+  async function hashPassword(plain) {
+    const data = new TextEncoder().encode('optium_salt_v1:' + plain);
+    if (window.crypto && window.crypto.subtle) {
+      const buf = await crypto.subtle.digest('SHA-256', data);
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+    // Deterministic fallback for non-secure contexts
+    let h = 2166136261;
+    for (let i = 0; i < data.length; i++) {
+      h ^= data[i];
+      h = Math.imul(h, 16777619);
+    }
+    return 'fnv_' + (h >>> 0).toString(16);
+  }
+
+  function loadUsers() {
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
+      const raw = localStorage.getItem(USERS_KEY);
+      return raw ? JSON.parse(raw) : [];
+    } catch (_) {
+      return [];
+    }
+  }
+
+  function saveUsers(users) {
+    try {
+      localStorage.setItem(USERS_KEY, JSON.stringify(users));
+    } catch (_) {}
+  }
+
+  async function ensureTestUser() {
+    const users = loadUsers();
+    const exists = users.find(u => u.username.toLowerCase() === 'kok');
+    if (!exists) {
+      users.push({
+        username: 'kok',
+        displayName: 'Test User (kok)',
+        passwordHash: await hashPassword('1234'),
+        isDemo: true,
+        createdAt: nowStamp()
+      });
+      saveUsers(users);
+    }
+  }
+
+  function userStateKey(username) {
+    return `${STORAGE_KEY}_${(username || 'guest').toLowerCase()}`;
+  }
+
+  function loadStateForUser(username) {
+    try {
+      const raw = localStorage.getItem(userStateKey(username));
       if (!raw) return createDefaultState();
       const parsed = JSON.parse(raw);
       const def = createDefaultState();
@@ -229,13 +282,14 @@
     }
   }
 
-  let state = loadState();
+  let state = createDefaultState();
   // Runtime-only map of File/Blob objects for files added during this session (allows real download/open)
   const sessionBlobs = new Map();
 
   function saveState() {
+    if (!currentUser) return;
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      localStorage.setItem(userStateKey(currentUser.username), JSON.stringify(state));
     } catch (_) {
       // ignore quota errors
     }
@@ -1365,11 +1419,194 @@
   }
 
   /* ------------------------------------------------------------------------
-     Boot & Global Listeners
+     Authentication UI & Session Flow
      ------------------------------------------------------------------------ */
-  document.addEventListener('DOMContentLoaded', () => {
+  function showAuthError(msg) {
+    const err = document.getElementById('auth-error');
+    const ok = document.getElementById('auth-success');
+    if (ok) ok.classList.remove('show');
+    if (err) {
+      err.textContent = msg;
+      err.classList.add('show');
+    }
+  }
+
+  function showAuthSuccess(msg) {
+    const err = document.getElementById('auth-error');
+    const ok = document.getElementById('auth-success');
+    if (err) err.classList.remove('show');
+    if (ok) {
+      ok.textContent = msg;
+      ok.classList.add('show');
+    }
+  }
+
+  function clearAuthMessages() {
+    document.getElementById('auth-error')?.classList.remove('show');
+    document.getElementById('auth-success')?.classList.remove('show');
+  }
+
+  function switchAuthTab(mode) {
+    clearAuthMessages();
+    const loginForm = document.getElementById('login-form');
+    const regForm = document.getElementById('register-form');
+    const tabLogin = document.getElementById('auth-tab-login');
+    const tabReg = document.getElementById('auth-tab-register');
+    const isLogin = mode === 'login';
+
+    if (loginForm) loginForm.style.display = isLogin ? 'flex' : 'none';
+    if (regForm) regForm.style.display = isLogin ? 'none' : 'flex';
+    tabLogin?.classList.toggle('active', isLogin);
+    tabLogin?.setAttribute('aria-selected', String(isLogin));
+    tabReg?.classList.toggle('active', !isLogin);
+    tabReg?.setAttribute('aria-selected', String(!isLogin));
+  }
+
+  function enterAppAsUser(user, welcomeToast = true) {
+    currentUser = user;
+    try {
+      localStorage.setItem(SESSION_KEY, user.username);
+    } catch (_) {}
+
+    state = loadStateForUser(user.username);
+    sessionBlobs.clear();
+
+    const gate = document.getElementById('auth-gate');
+    const shell = document.getElementById('app-shell');
+    gate?.classList.add('hidden');
+    shell?.classList.remove('locked');
+
+    const avatar = document.getElementById('user-avatar');
+    const disp = document.getElementById('user-display-name');
+    const tag = document.getElementById('user-login-tag');
+    const label = user.displayName || user.username;
+    if (avatar) avatar.textContent = label.slice(0, 2).toUpperCase();
+    if (disp) disp.textContent = label;
+    if (tag) tag.textContent = '@' + user.username;
+
     applyTheme(state.theme);
     renderApp();
+    if (welcomeToast) {
+      showToast(`Добро пожаловать, ${label}!`);
+    }
+  }
+
+  function logoutUser() {
+    currentUser = null;
+    try {
+      localStorage.removeItem(SESSION_KEY);
+    } catch (_) {}
+    sessionBlobs.clear();
+
+    document.getElementById('app-shell')?.classList.add('locked');
+    document.getElementById('auth-gate')?.classList.remove('hidden');
+    document.getElementById('login-form')?.reset();
+    document.getElementById('register-form')?.reset();
+    switchAuthTab('login');
+    showAuthSuccess('Вы вышли из аккаунта.');
+  }
+
+  /* ------------------------------------------------------------------------
+     Boot & Global Listeners
+     ------------------------------------------------------------------------ */
+  document.addEventListener('DOMContentLoaded', async () => {
+    await ensureTestUser();
+
+    // Restore active session if present
+    const savedLogin = localStorage.getItem(SESSION_KEY);
+    if (savedLogin) {
+      const users = loadUsers();
+      const found = users.find(u => u.username.toLowerCase() === savedLogin.toLowerCase());
+      if (found) {
+        enterAppAsUser(found, false);
+      }
+    }
+
+    // Auth tabs
+    document.querySelectorAll('.auth-tab').forEach(btn => {
+      btn.addEventListener('click', () => switchAuthTab(btn.dataset.authMode));
+    });
+
+    // Quick-fill test account (kok / 1234)
+    document.getElementById('btn-fill-demo')?.addEventListener('click', () => {
+      switchAuthTab('login');
+      const u = document.getElementById('login-username');
+      const p = document.getElementById('login-password');
+      if (u) u.value = 'kok';
+      if (p) p.value = '1234';
+      clearAuthMessages();
+    });
+
+    // Login submit
+    document.getElementById('login-form')?.addEventListener('submit', async e => {
+      e.preventDefault();
+      clearAuthMessages();
+      const username = (document.getElementById('login-username')?.value || '').trim();
+      const password = document.getElementById('login-password')?.value || '';
+
+      if (!username || !password) {
+        showAuthError('Введите логин и пароль.');
+        return;
+      }
+
+      const users = loadUsers();
+      const user = users.find(u => u.username.toLowerCase() === username.toLowerCase());
+      if (!user) {
+        showAuthError('Пользователь с таким логином не найден. Зарегистрируйтесь или войдите как kok / 1234.');
+        return;
+      }
+
+      const hash = await hashPassword(password);
+      if (user.passwordHash !== hash) {
+        showAuthError('Неверный пароль. Проверьте ввод и попробуйте снова.');
+        return;
+      }
+
+      enterAppAsUser(user, true);
+    });
+
+    // Registration submit
+    document.getElementById('register-form')?.addEventListener('submit', async e => {
+      e.preventDefault();
+      clearAuthMessages();
+      const displayName = (document.getElementById('reg-name')?.value || '').trim();
+      const username = (document.getElementById('reg-username')?.value || '').trim();
+      const password = document.getElementById('reg-password')?.value || '';
+      const password2 = document.getElementById('reg-password2')?.value || '';
+
+      if (username.length < 3 || !/^[a-zA-Z0-9._-]+$/.test(username)) {
+        showAuthError('Логин должен содержать минимум 3 символа (латиница, цифры, точки, _ или -).');
+        return;
+      }
+      if (password.length < 4) {
+        showAuthError('Пароль должен содержать минимум 4 символа.');
+        return;
+      }
+      if (password !== password2) {
+        showAuthError('Пароли не совпадают.');
+        return;
+      }
+
+      const users = loadUsers();
+      if (users.some(u => u.username.toLowerCase() === username.toLowerCase())) {
+        showAuthError('Такой логин уже занят. Выберите другой.');
+        return;
+      }
+
+      const newUser = {
+        username,
+        displayName: displayName || username,
+        passwordHash: await hashPassword(password),
+        isDemo: false,
+        createdAt: nowStamp()
+      };
+      users.push(newUser);
+      saveUsers(users);
+      enterAppAsUser(newUser, true);
+    });
+
+    // Logout
+    document.getElementById('btn-logout')?.addEventListener('click', logoutUser);
 
     // Sidebar navigation
     document.querySelectorAll('.nav-item').forEach(btn => {
@@ -1396,6 +1633,7 @@
     });
 
     document.addEventListener('keydown', e => {
+      if (!currentUser) return;
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
         gInput?.focus();
