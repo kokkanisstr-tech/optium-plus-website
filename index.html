@@ -3,48 +3,41 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Optium+ File Manager — Умный локальный файловый менеджер, OCR и ИИ-поиск для Windows</title>
-  <meta name="description" content="Optium+ File Manager — бесплатное desktop-приложение для Windows на C#/.NET: автоматическая сортировка файлов по содержимому, встроенный офлайн-OCR (eng+rus), ИИ-поиск обычными словами, защита от дубликатов SHA-256, REST API и MCP.">
-  <meta name="keywords" content="Optium, Optium+ File Manager, файловый менеджер Windows, локальный OCR, ИИ поиск файлов, сортировка файлов, C# .NET, MCP сервер, REST API, анализ хранилища">
+  <title>Optium+ File Manager — Умный файловый менеджер, локальный анализ, OCR и ИИ-поиск</title>
+  <meta name="description" content="Optium+ File Manager — веб-приложение для сортировки файлов по содержимому, локального SHA-256 поиска дубликатов, быстрого поиска обычными словами, очереди проверки, истории операций и REST/MCP интеграций.">
+  <meta name="keywords" content="Optium, Optium+ File Manager, файловый менеджер, сортировка файлов, локальный OCR, ИИ поиск файлов, SHA-256 дубликаты, REST API, MCP">
   <meta name="author" content="Орынбеков Батыржан (kokkanisstr-tech)">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://kokkanisstr-tech.github.io/optium-plus-website/">
 
-  <!-- Open Graph / Social -->
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://kokkanisstr-tech.github.io/optium-plus-website/">
-  <meta property="og:title" content="Optium+ File Manager — Порядок в файлах. Локально и без шума.">
-  <meta property="og:description" content="Локальный анализ содержимого, встроенный OCR (eng+rus), поиск обычными словами, SHA-256 дедупликация и MCP/REST автоматизация для Windows.">
+  <meta property="og:title" content="Optium+ File Manager — Умный файловый менеджер">
+  <meta property="og:description" content="Локальная сортировка файлов, SHA-256 дедупликация, быстрый поиск по содержимому, очередь проверки и история операций с откатом.">
   <meta property="og:image" content="https://kokkanisstr-tech.github.io/optium-plus-website/assets/og-preview.jpg">
   <meta property="og:locale" content="ru_RU">
 
-  <!-- Twitter Card -->
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Optium+ File Manager — Умный локальный органайзер файлов">
-  <meta name="twitter:description" content="Локальный анализ файлов, офлайн-OCR, ИИ-поиск и MCP-инструменты для Windows.">
-  <meta name="twitter:image" content="https://kokkanisstr-tech.github.io/optium-plus-website/assets/og-preview.jpg">
+  <meta name="twitter:title" content="Optium+ File Manager">
+  <meta name="twitter:description" content="Умный файловый менеджер с локальным анализом содержимого, быстрым поиском и откатом операций.">
 
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 
-  <!-- Google Fonts: Instrument Serif + Plus Jakarta Sans + JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="styles.css">
 
-  <!-- Structured Data for Google Rich Results -->
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
+    "@type": "WebApplication",
     "name": "Optium+ File Manager",
-    "operatingSystem": "Windows 10, Windows 11 (x64)",
     "applicationCategory": "UtilitiesApplication",
-    "softwareVersion": "2.0",
-    "description": "Windows desktop file organizer with local content analysis, built-in offline OCR (eng+rus), natural-language AI search, SHA-256 duplicate protection, and local REST API / MCP server.",
+    "operatingSystem": "Web, Windows 10, Windows 11",
     "url": "https://kokkanisstr-tech.github.io/optium-plus-website/",
-    "downloadUrl": "https://github.com/kokkanisstr-tech/Optium-Plus-File-Manager",
+    "description": "Smart file manager with local content classification, SHA-256 duplicate protection, natural-language search, review queue, undoable history, and REST/MCP integration.",
     "author": {
       "@type": "Person",
       "name": "Batyrzhan Orynbekov"
@@ -58,396 +51,127 @@
   </script>
 </head>
 <body>
-  <!-- Header -->
-  <header class="site-header">
-    <div class="container nav-inner">
-      <a href="#top" class="brand" id="brand-home">
-        <span class="brand-mark" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/>
-            <path d="M12 11v5M9.5 13.5h5" stroke="#C95D3B"/>
-          </svg>
-        </span>
-        <span>Optium<span class="brand-plus">+</span></span>
-      </a>
-
-      <nav class="nav-links" aria-label="Основная навигация">
-        <a href="#workspace" data-i18n="nav_workspace">Интерфейс</a>
-        <a href="#workflow" data-i18n="nav_workflow">Как работает</a>
-        <a href="#safety" data-i18n="nav_safety">Приватность</a>
-        <a href="#specs" data-i18n="nav_specs">Форматы и ИИ</a>
-        <a href="#download" data-i18n="nav_download">Скачать</a>
-      </nav>
-
-      <div class="nav-actions">
-        <div class="lang-switch" role="group" aria-label="Выбор языка">
-          <button type="button" class="lang-btn active" data-lang="ru" id="lang-ru">RU</button>
-          <button type="button" class="lang-btn" data-lang="kz" id="lang-kz">KZ</button>
-          <button type="button" class="lang-btn" data-lang="en" id="lang-en">EN</button>
+  <div class="app-shell">
+    <!-- Left Navigation Sidebar (mirrors MainForm.cs BuildNavigation) -->
+    <aside class="app-sidebar" aria-label="Навигация Optium+">
+      <div class="brand-block">
+        <div class="brand-badge" aria-hidden="true">O+</div>
+        <div>
+          <div class="brand-name">OPTIUM+</div>
+          <div class="brand-sub">ФАЙЛ-МЕНЕДЖЕР</div>
         </div>
+      </div>
 
-        <button type="button" class="icon-btn" id="theme-toggle" aria-label="Переключить тему" title="Тёмная / светлая тема">
-          <svg id="theme-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
-          </svg>
+      <div class="nav-section-label">РАБОЧАЯ ОБЛАСТЬ</div>
+      <nav class="nav-list" role="tablist" aria-label="Рабочая область">
+        <button type="button" class="nav-item active" data-tab="home" id="nav-home" role="tab" aria-selected="true">
+          <span class="nav-item-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/></svg>
+            <span>Главная</span>
+          </span>
+          <span class="nav-badge" id="badge-sorted">0</span>
         </button>
 
-        <a href="#download" class="btn btn-primary btn-sm" id="nav-download-cta" data-i18n="nav_cta">Скачать .exe</a>
-      </div>
-    </div>
-  </header>
+        <button type="button" class="nav-item" data-tab="search" id="nav-search" role="tab" aria-selected="false">
+          <span class="nav-item-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <span>Быстрый поиск</span>
+          </span>
+        </button>
 
-  <main id="top">
-    <!-- Hero -->
-    <section class="hero">
-      <div class="container hero-grid">
+        <button type="button" class="nav-item" data-tab="review" id="nav-review" role="tab" aria-selected="false">
+          <span class="nav-item-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            <span>На проверку</span>
+          </span>
+          <span class="nav-badge warn" id="badge-review">0</span>
+        </button>
+
+        <button type="button" class="nav-item" data-tab="history" id="nav-history" role="tab" aria-selected="false">
+          <span class="nav-item-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>
+            <span>История</span>
+          </span>
+          <span class="nav-badge" id="badge-history">0</span>
+        </button>
+      </nav>
+
+      <div class="nav-section-label">ПРИЛОЖЕНИЕ</div>
+      <nav class="nav-list" role="tablist" aria-label="Приложение">
+        <button type="button" class="nav-item" data-tab="settings" id="nav-settings" role="tab" aria-selected="false">
+          <span class="nav-item-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            <span>Настройки</span>
+          </span>
+        </button>
+
+        <button type="button" class="nav-item" data-tab="api" id="nav-api" role="tab" aria-selected="false">
+          <span class="nav-item-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+            <span>Интеграции</span>
+          </span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="local-status-box">
+          <div class="local-status-title">СОРТИРОВКА НА ЭТОМ ПК</div>
+          <div class="local-status-desc" id="sidebar-engine-info">
+            Режим ИИ: Off · SHA-256 локально · OCR eng+rus
+          </div>
+        </div>
+        <div class="sidebar-links">
+          <span>v2.0 Web</span>
+          <a href="https://github.com/kokkanisstr-tech/Optium-Plus-File-Manager" target="_blank" rel="noopener noreferrer">Desktop (.NET) ↗</a>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Application Workspace -->
+    <div class="app-main">
+      <!-- Top Header (mirrors MainForm.cs BuildHeader) -->
+      <header class="app-header">
+        <div class="header-title-wrap">
+          <h1 class="page-title" id="page-title">Главная</h1>
+          <p class="page-subtitle" id="page-subtitle">Файлы, сортировка и быстрый доступ.</p>
+        </div>
+
+        <div class="header-controls">
+          <form class="global-search-form" id="global-search-form" role="search">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input type="text" class="global-search-input" id="global-search-input" placeholder="Поиск по имени и содержимому…" aria-label="Поиск по имени и содержимому">
+            <span class="kbd-hint">Ctrl+K</span>
+            <button type="submit" class="btn btn-primary btn-sm" id="global-search-btn">Найти</button>
+          </form>
+
+          <button type="button" class="theme-pill" id="theme-toggle" aria-pressed="false">
+            <svg id="theme-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            <span id="theme-label">Тёмная тема</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Hidden file inputs for real local file & folder picking -->
+      <input type="file" id="file-picker" multiple hidden>
+      <input type="file" id="folder-picker" webkitdirectory directory multiple hidden>
+
+      <!-- Dynamic Tab View -->
+      <main class="app-content" id="app-content">
+        <!-- Rendered by app.js -->
+      </main>
+
+      <!-- Bottom Status Bar (mirrors MainForm.cs _status) -->
+      <footer class="app-statusbar">
         <div>
-          <span class="eyebrow" data-i18n="hero_eyebrow">WINDOWS DESKTOP · C# / .NET · LOCAL-FIRST</span>
-          <h1 class="hero-title" data-i18n="hero_title">Порядок в файлах. <em>Локально</em> и без лишнего шума.</h1>
-          <p class="hero-lead" data-i18n="hero_lead">
-            Optium+ File Manager анализирует содержимое документов, исходного кода и сканов прямо на вашем компьютере, раскладывает их по категориям, находит нужный файл обычными словами и защищает от случайных удалений.
-          </p>
-
-          <div class="hero-cta">
-            <a href="#workspace" class="btn btn-primary" id="hero-try-btn" data-i18n="hero_try">Попробовать новый интерфейс</a>
-            <a href="https://github.com/kokkanisstr-tech/Optium-Plus-File-Manager" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" id="hero-github-btn" data-i18n="hero_github">Открыть на GitHub</a>
-          </div>
-
-          <div class="hero-facts">
-            <div>
-              <div class="fact-val">100% Local</div>
-              <div class="fact-label" data-i18n="fact_1">Облачный ИИ выключен по умолчанию (Off)</div>
-            </div>
-            <div>
-              <div class="fact-val">OCR eng+rus</div>
-              <div class="fact-label" data-i18n="fact_2">Встроенное распознавание текста без сети</div>
-            </div>
-            <div>
-              <div class="fact-val">REST + MCP</div>
-              <div class="fact-label" data-i18n="fact_3">Локальный API и интеграция с агентами</div>
-            </div>
-          </div>
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="status-text">Готово к работе.</span>
         </div>
-
-        <figure class="hero-artwork-frame">
-          <img src="assets/og-preview.jpg" alt="Архитектурная композиция каталогов Optium+ File Manager" width="1280" height="720">
-          <figcaption class="hero-artwork-caption">
-            <span data-i18n="hero_caption">Справочник категорий + пороговый контроль уверенности</span>
-            <code>confidence ≥ 0.85</code>
-          </figcaption>
-        </figure>
-      </div>
-    </section>
-
-    <!-- Live Interactive Redesigned Workspace -->
-    <section class="section" id="workspace">
-      <div class="container">
-        <div class="section-head">
-          <div>
-            <span class="eyebrow" data-i18n="ws_eyebrow">РЕДИЗАЙН ИНТЕРФЕЙСА · ИНТЕРАКТИВНАЯ СТУДИЯ</span>
-            <h2 class="section-title" data-i18n="ws_title">Новый интерфейс Optium+ — попробуйте прямо в браузере</h2>
-          </div>
-          <p class="section-desc" data-i18n="ws_desc">
-            Перетащите реальные файлы с компьютера или загрузите демо-набор: браузер вычислит настоящий SHA-256, определит категорию, проверит секреты и даст испытать ИИ-поиск и отмену операций.
-          </p>
+        <div style="font-family:var(--font-mono);font-size:11.5px;">
+          Optium+ File Manager · Local-First SHA-256 Engine
         </div>
-
-        <div class="studio-shell" id="optium-studio">
-          <!-- Studio Sidebar -->
-          <aside class="studio-sidebar" aria-label="Разделы Optium+">
-            <div class="studio-window-bar">
-              <div class="studio-dots" aria-hidden="true">
-                <span></span><span></span><span></span>
-              </div>
-              <span class="studio-version">Optium+ 2.0</span>
-            </div>
-
-            <div class="studio-nav" role="tablist">
-              <button type="button" class="studio-nav-item active" data-tab="sorted" id="tab-sorted" role="tab" aria-selected="true">
-                <span class="studio-nav-left">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/></svg>
-                  <span data-i18n="tab_sorted">Обзор · Sorted</span>
-                </span>
-                <span class="nav-count" id="count-sorted">0</span>
-              </button>
-
-              <button type="button" class="studio-nav-item" data-tab="search" id="tab-search" role="tab" aria-selected="false">
-                <span class="studio-nav-left">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-                  <span data-i18n="tab_search">ИИ-поиск</span>
-                </span>
-              </button>
-
-              <button type="button" class="studio-nav-item" data-tab="review" id="tab-review" role="tab" aria-selected="false">
-                <span class="studio-nav-left">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 9v4m0 4h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
-                  <span data-i18n="tab_review">На проверку</span>
-                </span>
-                <span class="nav-count warn" id="count-review">0</span>
-              </button>
-
-              <button type="button" class="studio-nav-item" data-tab="history" id="tab-history" role="tab" aria-selected="false">
-                <span class="studio-nav-left">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>
-                  <span data-i18n="tab_history">История</span>
-                </span>
-                <span class="nav-count" id="count-history">0</span>
-              </button>
-
-              <button type="button" class="studio-nav-item" data-tab="api" id="tab-api" role="tab" aria-selected="false">
-                <span class="studio-nav-left">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
-                  <span data-i18n="tab_api">API и MCP</span>
-                </span>
-              </button>
-            </div>
-
-            <div class="sidebar-status">
-              <div class="status-row">
-                <span class="status-key" data-i18n="st_cloud">Облачный ИИ</span>
-                <span class="status-val safe" id="cloud-mode-label">Off (Local)</span>
-              </div>
-              <div class="status-row">
-                <span class="status-key">OCR</span>
-                <span class="status-val">eng+rus</span>
-              </div>
-              <div class="status-row">
-                <span class="status-key" data-i18n="st_autosort">Автосортировка</span>
-                <label class="studio-toggle">
-                  <input type="checkbox" id="autosort-toggle" checked>
-                  <span id="autosort-label">Вкл</span>
-                </label>
-              </div>
-            </div>
-          </aside>
-
-          <!-- Studio Main Panel -->
-          <div class="studio-main">
-            <div class="studio-topbar">
-              <div class="studio-breadcrumb">
-                <span id="studio-view-title">Обзор · Sorted</span>
-                <span class="muted" id="studio-view-path">Desktop\OptiumPlusFileManagerData\Sorted</span>
-              </div>
-
-              <div class="studio-top-actions">
-                <input type="file" id="real-file-input" multiple hidden>
-                <button type="button" class="btn btn-secondary btn-sm" id="btn-add-files" data-i18n="btn_add_files">Добавить файлы</button>
-                <button type="button" class="btn btn-ghost btn-sm" id="btn-reset-demo" data-i18n="btn_reset_demo">Сбросить демо</button>
-              </div>
-            </div>
-
-            <div class="studio-body" id="studio-body">
-              <!-- Populated dynamically by app.js -->
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 5-Step Safe Workflow -->
-    <section class="section" id="workflow">
-      <div class="container">
-        <div class="section-head">
-          <div>
-            <span class="eyebrow" data-i18n="wf_eyebrow">БЕЗОПАСНЫЙ КОНВЕЙЕР</span>
-            <h2 class="section-title" data-i18n="wf_title">Пять шагов — без зависаний и скрытых удалений</h2>
-          </div>
-          <p class="section-desc" data-i18n="wf_desc">
-            Архитектура разделена на Domain, Application, Infrastructure, Worker и Api. Долгий анализ выполняется в фоне, а любые изменения требуют прозрачных правил или явного подтверждения.
-          </p>
-        </div>
-
-        <div class="steps-grid reveal">
-          <article class="step-card">
-            <span class="step-num">01</span>
-            <h3 class="step-title" data-i18n="step1_t">Выбор источника</h3>
-            <p class="step-text" data-i18n="step1_d">Наблюдаемые папки, перетаскивание в Inbox или загрузка через локальный REST/MCP.</p>
-          </article>
-
-          <article class="step-card">
-            <span class="step-num">02</span>
-            <h3 class="step-title" data-i18n="step2_t">Сигнатуры и SHA-256</h3>
-            <p class="step-text" data-i18n="step2_d">Проверка реального типа по байтам, защита от ZIP-бомб и мгновенный поиск дубликатов без удаления.</p>
-          </article>
-
-          <article class="step-card">
-            <span class="step-num">03</span>
-            <h3 class="step-title" data-i18n="step3_t">Контент и OCR</h3>
-            <p class="step-text" data-i18n="step3_d">Извлечение текста PDF/Office, синтаксис кода и встроенный офлайн-OCR для изображений.</p>
-          </article>
-
-          <article class="step-card">
-            <span class="step-num">04</span>
-            <h3 class="step-title" data-i18n="step4_t">Контроль уверенности</h3>
-            <p class="step-text" data-i18n="step4_d">При ≥0.85 файл попадает в Sorted. При сомнениях (0.60–0.85 или ниже) — в очередь Review.</p>
-          </article>
-
-          <article class="step-card">
-            <span class="step-num">05</span>
-            <h3 class="step-title" data-i18n="step5_t">История и откат</h3>
-            <p class="step-text" data-i18n="step5_d">Каждое действие фиксируется в SQLite с возможностью отмены перемещения и экспорта в CSV.</p>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <!-- Core Pillars & Privacy -->
-    <section class="section" id="safety">
-      <div class="container">
-        <div class="section-head">
-          <div>
-            <span class="eyebrow" data-i18n="safe_eyebrow">ПРИНЦИПЫ OPTIUM+</span>
-            <h2 class="section-title" data-i18n="safe_title">Приватность и надёжность заложены в фундамент</h2>
-          </div>
-          <p class="section-desc" data-i18n="safe_desc">
-            Приложение создано для студентов, разработчиков и повседневной работы в Windows, где важны скорость, понятность и полный контроль над данными.
-          </p>
-        </div>
-
-        <div class="pillars-grid reveal">
-          <article class="pillar-card">
-            <span class="pillar-tag" data-i18n="p1_tag">PRIVACY · LOCAL-FIRST</span>
-            <h3 data-i18n="p1_t">Ни байта в облако без вашего разрешения</h3>
-            <p data-i18n="p1_d">Облачный анализ выключен по умолчанию (Off). Полные локальные пути никогда не отправляются, секрет-фильтр блокирует ключи, токены и пароли, а приватные папки остаются строго локальными.</p>
-          </article>
-
-          <article class="pillar-card">
-            <span class="pillar-tag" data-i18n="p2_tag">SAFETY · ZERO SURPRISES</span>
-            <h3 data-i18n="p2_t">Файлы не запускаются и не удаляются молча</h3>
-            <p data-i18n="p2_d">Принятые файлы никогда не исполняются. Дубликаты по SHA-256 помечаются статусом Duplicate и остаются на месте. Опасные ZIP-архивы с путями «..» или аномальным сжатием изолируются в карантин.</p>
-          </article>
-
-          <article class="pillar-card">
-            <span class="pillar-tag" data-i18n="p3_tag">CLARITY · RU / KZ / EN</span>
-            <h3 data-i18n="p3_t">Интуитивный интерфейс без сложных настроек</h3>
-            <p data-i18n="p3_d">Понятная структура каталогов, предсказуемый справочник CategoryCatalog, сохранение тёмной темы и прозрачные причины каждого решения классификатора.</p>
-          </article>
-
-          <article class="pillar-card">
-            <span class="pillar-tag" data-i18n="p4_tag">AUTOMATION · API & MCP</span>
-            <h3 data-i18n="p4_t">Готов к работе с ИИ-агентами и скриптами</h3>
-            <p data-i18n="p4_d">Локальный loopback HTTP API с разделением read/write токенов, одноразовые ссылки загрузки/скачивания и полноценный MCP-сервер через --mcp-stdio или Streamable HTTP /mcp.</p>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <!-- Formats, Confidence & AI Providers -->
-    <section class="section" id="specs">
-      <div class="container">
-        <div class="section-head">
-          <div>
-            <span class="eyebrow" data-i18n="sp_eyebrow">ТЕХНИЧЕСКАЯ СПЕЦИФИКАЦИЯ</span>
-            <h2 class="section-title" data-i18n="sp_title">Форматы, пороги решений и провайдеры ИИ</h2>
-          </div>
-          <p class="section-desc" data-i18n="sp_desc">
-            Честные границы возможностей: если содержимое невозможно извлечь безопасно, Optium+ не угадывает вслепую, а отправляет файл на ручную проверку.
-          </p>
-        </div>
-
-        <div class="specs-grid reveal">
-          <div class="spec-list">
-            <div class="spec-row">
-              <div class="spec-key" data-i18n="sp_k1">Исходный код и текст</div>
-              <div class="spec-val" data-i18n="sp_v1">Чтение до 250 000 символов. Локальные синтаксические признаки для <code>C#</code>, <code>Python</code>, <code>Java</code>, <code>JS/TS</code>, <code>SQL</code>, <code>C/C++</code>, <code>HTML/CSS</code>.</div>
-            </div>
-            <div class="spec-row">
-              <div class="spec-key" data-i18n="sp_k2">PDF и Office</div>
-              <div class="spec-val" data-i18n="sp_v2">Безопасное извлечение текста из <code>DOCX</code>, <code>XLSX</code>, <code>PPTX</code> и первых 40 страниц <code>PDF</code> (до 10 страниц без текстового слоя идут в локальный OCR).</div>
-            </div>
-            <div class="spec-row">
-              <div class="spec-key" data-i18n="sp_k3">Изображения и OCR</div>
-              <div class="spec-val" data-i18n="sp_v3"><code>PNG</code>, <code>JPEG</code>, <code>WebP</code>, <code>GIF</code>, <code>BMP</code>, <code>TIFF</code> — встроенный Tesseract OCR <code>eng+rus</code> без сети (до 32 МБ / 12 МП).</div>
-            </div>
-            <div class="spec-row">
-              <div class="spec-key" data-i18n="sp_k4">Архивы и медиа</div>
-              <div class="spec-val" data-i18n="sp_v4"><code>ZIP</code> до 256 МБ проверяется по списку имён без распаковки. Аудио/видео и PE-файлы читаются только по техническим заголовкам.</div>
-            </div>
-            <div class="spec-row">
-              <div class="spec-key" data-i18n="sp_k5">Облачные ИИ (опционально)</div>
-              <div class="spec-val" data-i18n="sp_v5">Режимы <code>Off</code>, <code>Auto</code> и <code>Compare</code> (сравнение двух провайдеров). Поддержка OpenAI, Gemini и Claude через переменные окружения с месячным лимитом запросов.</div>
-            </div>
-          </div>
-
-          <div class="data-table-wrap">
-            <table class="data-table" aria-label="Пороги уверенности классификации">
-              <thead>
-                <tr>
-                  <th data-i18n="th_conf">Уверенность</th>
-                  <th data-i18n="th_action">Решение Optium+</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td><span class="confidence-pill conf-high">≥ 0.85</span></td>
-                  <td data-i18n="td_high">Автоматическое перемещение в категорию <code>Sorted/…</code></td>
-                </tr>
-                <tr>
-                  <td><span class="confidence-pill conf-mid">0.60 – 0.84</span></td>
-                  <td data-i18n="td_mid">Очередь ручной проверки <code>Review</code></td>
-                </tr>
-                <tr>
-                  <td><span class="confidence-pill conf-low">&lt; 0.60</span></td>
-                  <td data-i18n="td_low">Изоляция в <code>Review/Unknown</code> без риска потери</td>
-                </tr>
-                <tr>
-                  <td><span class="confidence-pill conf-low">ZIP / Ext</span></td>
-                  <td data-i18n="td_quar">Несовпадение расширения или опасный ZIP → <code>Quarantine</code></td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Download & Build Section -->
-    <section class="section" id="download">
-      <div class="container">
-        <div class="download-panel reveal">
-          <div>
-            <span class="eyebrow" data-i18n="dl_eyebrow">WINDOWS 10 / 11 X64 · OPEN SOURCE</span>
-            <h2 data-i18n="dl_title">Установите Optium+ File Manager на свой ПК</h2>
-            <p data-i18n="dl_desc">
-              Скачайте исходный код или соберите единый self-contained исполняемый файл для Windows x64. Для встроенного офлайн-OCR требуется Microsoft Visual C++ 2015–2022 Redistributable x64.
-            </p>
-            <div class="hero-cta" style="margin-bottom: 0;">
-              <a href="https://github.com/kokkanisstr-tech/Optium-Plus-File-Manager" target="_blank" rel="noopener noreferrer" class="btn btn-accent" id="dl-github-btn" data-i18n="dl_btn_repo">Репозиторий на GitHub</a>
-              <a href="https://aka.ms/vs/17/release/vc_redist.x64.exe" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" id="dl-vcredist-btn">VC++ Redistributable x64</a>
-            </div>
-          </div>
-
-          <div>
-            <div class="code-block">
-              <button type="button" class="copy-btn" data-copy="dotnet restore OptiumPlusFileManager.sln&#10;dotnet build OptiumPlusFileManager.sln -c Release&#10;dotnet publish OptiumPlusFileManager.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -o publish/win-x64">Копировать</button>
-              <pre style="margin:0;"><code>git clone https://github.com/kokkanisstr-tech/Optium-Plus-File-Manager.git
-cd Optium-Plus-File-Manager
-
-dotnet restore OptiumPlusFileManager.sln
-dotnet build OptiumPlusFileManager.sln -c Release
-dotnet publish OptiumPlusFileManager.csproj -c Release \
-  -r win-x64 --self-contained true \
-  -p:PublishSingleFile=true -o publish/win-x64</code></pre>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <footer class="site-footer">
-    <div class="container footer-inner">
-      <div>
-        <strong>Optium+ File Manager</strong> — <span data-i18n="footer_copy">Разработано Орынбековым Батыржаном (AITU · БК 2503)</span>
-      </div>
-      <div class="footer-links">
-        <a href="https://github.com/kokkanisstr-tech/Optium-Plus-File-Manager" target="_blank" rel="noopener noreferrer">GitHub</a>
-        <a href="#workspace" data-i18n="nav_workspace">Интерфейс</a>
-        <a href="#safety" data-i18n="nav_safety">Приватность</a>
-        <a href="#specs" data-i18n="nav_specs">Форматы и ИИ</a>
-      </div>
+      </footer>
     </div>
-  </footer>
+  </div>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
