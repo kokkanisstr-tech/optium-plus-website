@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://kokkanisstr-tech.github.io/optium-plus-website/sitemap.xml
