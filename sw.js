@@ -1,4 +1,4 @@
-const CACHE_NAME = 'optium-mobile-v4';
+const CACHE_NAME = 'optium-mobile-v5';
 const ASSETS = [
   './',
   './index.html',

@@ -233,7 +233,7 @@
   function createDefaultState() {
     const files = makeInitialFiles();
     return {
-      theme: 'light',
+      theme: 'dark',
       activeTab: 'home',
       shortcut: 'All',
       selectedFileId: 'f1',
