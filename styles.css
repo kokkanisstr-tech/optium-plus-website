@@ -54,31 +54,31 @@
 }
 
 [data-theme="dark"] {
-  --bg: #0D1913;
-  --surface: #13241B;
-  --surface-pure: #172B20;
-  --surface-subtle: #1B3226;
-  --surface-hover: #213C2E;
+  --bg: #09090E;
+  --surface: rgba(20, 20, 27, 0.88);
+  --surface-pure: #16161F;
+  --surface-subtle: #1D1D28;
+  --surface-hover: #262535;
 
-  --sidebar-bg: #08120D;
-  --sidebar-surface: #112119;
-  --sidebar-border: rgba(203, 224, 156, 0.11);
-  --sidebar-ink: #EDF4E0;
-  --sidebar-muted: #86A08E;
-  --sidebar-lime: #C8DE96;
+  --sidebar-bg: rgba(11, 11, 16, 0.92);
+  --sidebar-surface: #151420;
+  --sidebar-border: rgba(167, 139, 250, 0.14);
+  --sidebar-ink: #F4F4F9;
+  --sidebar-muted: #9894B0;
+  --sidebar-lime: #C5DB93;
 
-  --ink: #EDF4E1;
-  --ink-2: #B1C4B5;
-  --ink-3: #7A9282;
+  --ink: #F4F4F9;
+  --ink-2: #B9B5CE;
+  --ink-3: #84809C;
 
-  --border: rgba(203, 224, 156, 0.10);
-  --border-strong: rgba(203, 224, 156, 0.20);
+  --border: rgba(167, 139, 250, 0.12);
+  --border-strong: rgba(167, 139, 250, 0.24);
 
-  --accent: #C5DB93;
-  --accent-hover: #D4E6AA;
-  --accent-ink: #0D1C14;
+  --accent: #7C5CFC;
+  --accent-hover: #9075FF;
+  --accent-ink: #FFFFFF;
   --lime: #C5DB93;
-  --lime-soft: rgba(197, 219, 147, 0.15);
+  --lime-soft: rgba(197, 219, 147, 0.16);
 
   --ok: #78C698;
   --ok-soft: rgba(120, 198, 152, 0.15);
@@ -87,9 +87,30 @@
   --danger: #E07D78;
   --danger-soft: rgba(224, 125, 120, 0.15);
 
-  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.35);
-  --shadow-sm: 0 8px 22px -10px rgba(0, 0, 0, 0.55);
-  --shadow-md: 0 22px 48px -20px rgba(0, 0, 0, 0.72);
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.45);
+  --shadow-sm: 0 10px 26px -10px rgba(0, 0, 0, 0.65);
+  --shadow-md: 0 24px 56px -20px rgba(0, 0, 0, 0.82);
+}
+
+[data-theme="dark"] body,
+[data-theme="dark"] .auth-gate {
+  background:
+    radial-gradient(ellipse 78% 68% at 54% 48%, rgba(92, 68, 224, 0.40) 0%, rgba(118, 62, 232, 0.18) 38%, rgba(9, 9, 14, 0.96) 76%),
+    #09090E !important;
+  background-attachment: fixed;
+}
+
+[data-theme="dark"] .auth-aside {
+  background: linear-gradient(160deg, rgba(24, 19, 44, 0.95) 0%, rgba(10, 10, 16, 0.96) 100%) !important;
+}
+
+[data-theme="dark"] .auth-form-pane {
+  background: rgba(18, 18, 24, 0.92) !important;
+}
+
+[data-theme="dark"] .lang-btn.active {
+  background: #7C5CFC;
+  color: #FFFFFF;
 }
 
 /* Reset */

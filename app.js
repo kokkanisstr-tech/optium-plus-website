@@ -1866,11 +1866,27 @@
       }
     } catch (_) {}
 
-    // Language Switcher (KK / RU / EN)
+    // Language Switcher (KK / RU / EN) — Full Auth Gate + App Translation
     const LANG_KEY = 'optium_lang_v1';
     const UI_I18N = {
       ru: {
-        authLogin: 'Вход', authRegister: 'Регистрация', authSubmitLogin: 'Войти в Optium+',
+        brandSub: 'ФАЙЛ-МЕНЕДЖЕР',
+        asideTitle: 'Локальная сортировка, поиск и контроль файлов',
+        asideDesc: 'Войдите в свой аккаунт или зарегистрируйтесь — у каждого пользователя изолированная база файлов, история операций и сохранённые правила сортировки.',
+        secLabel: 'ЗАЩИТА АККАУНТА',
+        secBullets: '• Надёжный пароль (от 9 символов) с проверкой сложности<br>• Подтверждение электронной почты 6-значным кодом<br>• Хеширование паролей и файлов через SHA-256',
+        authLogin: 'Вход', authRegister: 'Регистрация', authSubmitLogin: 'Войти',
+        lblLoginUser: 'Логин или Email', phLoginUser: 'Введите логин или электронную почту',
+        lblLoginPass: 'Пароль', phLoginPass: 'Введите пароль',
+        lblRegEmail: 'Электронная почта', phRegEmail: 'name@example.com',
+        lblRegUser: 'Логин', phRegUser: 'От 3 символов: латиница, цифры, _ или -',
+        lblRegPass: 'Пароль', phRegPass: 'Больше 8 символов: буквы, цифры, символы',
+        lblRegPass2: 'Повторите пароль', phRegPass2: 'Повторите пароль',
+        btnRegSubmit: 'Отправить код на почту',
+        verifyTitle: 'Подтверждение электронной почты',
+        verifyDesc: 'Мы отправили 6-значный код подтверждения на вашу почту.',
+        lblVerifyCode: 'Код из письма (6 цифр)', btnVerifySubmit: 'Подтвердить и создать аккаунт',
+        btnVerifyBack: '← Изменить данные', btnResend: 'Отправить повторно',
         nav: { home: 'Главная', search: 'Быстрый поиск', review: 'На проверку', history: 'История', settings: 'Настройки', api: 'Интеграции', subscription: 'Подписка' },
         mob: { home: 'Главная', search: 'Поиск', review: 'Проверка', history: 'История', subscription: 'Тариф', settings: 'Настройки' },
         headings: {
@@ -1885,7 +1901,23 @@
         logout: 'Выйти', searchBtn: 'Найти', searchPlaceholder: 'Поиск по имени и содержимому…'
       },
       kk: {
-        authLogin: 'Кіру', authRegister: 'Тіркелу', authSubmitLogin: 'Optium+ жүйесіне кіру',
+        brandSub: 'ФАЙЛ-МЕНЕДЖЕР',
+        asideTitle: 'Жергілікті сұрыптау, іздеу және файлдарды бақылау',
+        asideDesc: 'Өз аккаунтыңызға кіріңіз немесе тіркеліңіз — әр пайдаланушының оқшауланған файлдар базасы, операциялар тарихы және сақталған ережелері бар.',
+        secLabel: 'АККАУНТТЫ ҚОРҒАУ',
+        secBullets: '• Сенімді құпия сөз (9 таңбадан бастап) күрделілігін тексерумен<br>• Электрондық поштаны 6 таңбалы кодпен растау<br>• Құпия сөздер мен файлдарды SHA-256 арқылы хэштеу',
+        authLogin: 'Кіру', authRegister: 'Тіркелу', authSubmitLogin: 'Кіру',
+        lblLoginUser: 'Логин немесе Email', phLoginUser: 'Логин немесе поштаны енгізіңіз',
+        lblLoginPass: 'Құпия сөз', phLoginPass: 'Құпия сөзді енгізіңіз',
+        lblRegEmail: 'Электрондық пошта', phRegEmail: 'name@example.com',
+        lblRegUser: 'Логин', phRegUser: 'Кемінде 3 таңба: латын әріптері, сандар, _ немесе -',
+        lblRegPass: 'Құпия сөз', phRegPass: '8 таңбадан артық: әріптер, сандар, таңбалар',
+        lblRegPass2: 'Құпия сөзді қайталаңыз', phRegPass2: 'Құпия сөзді қайталаңыз',
+        btnRegSubmit: 'Поштаға код жіберу',
+        verifyTitle: 'Электрондық поштаны растау',
+        verifyDesc: 'Біз сіздің поштаңызға 6 таңбалы растау кодын жібердік.',
+        lblVerifyCode: 'Хаттағы код (6 цифр)', btnVerifySubmit: 'Растау және аккаунт ашу',
+        btnVerifyBack: '← Деректерді өзгерту', btnResend: 'Қайта жіберу',
         nav: { home: 'Басты бет', search: 'Жылдам іздеу', review: 'Тексеруге', history: 'Тарих', settings: 'Баптаулар', api: 'Интеграциялар', subscription: 'Жазылым' },
         mob: { home: 'Басты', search: 'Іздеу', review: 'Тексеру', history: 'Тарих', subscription: 'Тариф', settings: 'Баптау' },
         headings: {
@@ -1900,7 +1932,23 @@
         logout: 'Шығу', searchBtn: 'Іздеу', searchPlaceholder: 'Атауы және мазмұны бойынша іздеу…'
       },
       en: {
-        authLogin: 'Sign In', authRegister: 'Sign Up', authSubmitLogin: 'Sign in to Optium+',
+        brandSub: 'FILE MANAGER',
+        asideTitle: 'Local file sorting, search & full control',
+        asideDesc: 'Sign in or create an account — every user gets an isolated file database, activity history, and saved sorting rules.',
+        secLabel: 'ACCOUNT SECURITY',
+        secBullets: '• Strong password (9+ characters) with strength check<br>• 6-digit email verification code<br>• SHA-256 hashing for passwords and files',
+        authLogin: 'Sign In', authRegister: 'Sign Up', authSubmitLogin: 'Sign In',
+        lblLoginUser: 'Username or Email', phLoginUser: 'Enter username or email',
+        lblLoginPass: 'Password', phLoginPass: 'Enter your password',
+        lblRegEmail: 'Email address', phRegEmail: 'name@example.com',
+        lblRegUser: 'Username', phRegUser: '3+ characters: letters, digits, _ or -',
+        lblRegPass: 'Password', phRegPass: 'Over 8 chars: letters, digits, symbols',
+        lblRegPass2: 'Confirm password', phRegPass2: 'Repeat your password',
+        btnRegSubmit: 'Send verification code',
+        verifyTitle: 'Verify your email',
+        verifyDesc: 'We sent a 6-digit verification code to your email.',
+        lblVerifyCode: 'Verification code (6 digits)', btnVerifySubmit: 'Verify & create account',
+        btnVerifyBack: '← Edit details', btnResend: 'Resend code',
         nav: { home: 'Home', search: 'Quick Search', review: 'Review', history: 'History', settings: 'Settings', api: 'Integrations', subscription: 'Subscription' },
         mob: { home: 'Home', search: 'Search', review: 'Review', history: 'History', subscription: 'Plan', settings: 'Settings' },
         headings: {
@@ -1916,6 +1964,11 @@
       }
     };
 
+    function setLabelWithStar(forId, text) {
+      const lbl = document.querySelector(`label[for="${forId}"]`);
+      if (lbl) lbl.innerHTML = `${text} <span class="req-star">*</span>`;
+    }
+
     function applyWebLanguage(lang) {
       const code = UI_I18N[lang] ? lang : 'ru';
       const dict = UI_I18N[code];
@@ -1926,12 +1979,57 @@
       document.querySelectorAll('.lang-btn').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.lang === code);
       });
+      document.querySelectorAll('.brand-sub').forEach(el => { el.textContent = dict.brandSub; });
+
+      const asideTitle = document.querySelector('.auth-aside-title');
+      const asideDesc = document.querySelector('.auth-aside-desc');
+      const secLabel = document.querySelector('.auth-test-label');
+      const secBody = document.querySelector('.auth-test-card p');
+      if (asideTitle) asideTitle.textContent = dict.asideTitle;
+      if (asideDesc) asideDesc.textContent = dict.asideDesc;
+      if (secLabel) secLabel.textContent = dict.secLabel;
+      if (secBody) secBody.innerHTML = dict.secBullets;
+
       const loginTab = document.getElementById('auth-tab-login');
       const regTab = document.getElementById('auth-tab-register');
       const loginSubmit = document.getElementById('btn-login-submit');
+      const regSubmit = document.getElementById('btn-reg-submit');
+      const verifySubmit = document.getElementById('btn-verify-submit');
+      const verifyBack = document.getElementById('btn-verify-back');
+      const resendBtn = document.getElementById('btn-resend-code');
+      const verifyTitle = document.querySelector('.verify-box > div:first-child');
+      const verifyDesc = document.getElementById('verify-email-desc');
+
       if (loginTab) loginTab.textContent = dict.authLogin;
       if (regTab) regTab.textContent = dict.authRegister;
       if (loginSubmit) loginSubmit.textContent = dict.authSubmitLogin;
+      if (regSubmit) regSubmit.textContent = dict.btnRegSubmit;
+      if (verifySubmit) verifySubmit.textContent = dict.btnVerifySubmit;
+      if (verifyBack) verifyBack.textContent = dict.btnVerifyBack;
+      if (resendBtn) resendBtn.textContent = dict.btnResend;
+      if (verifyTitle) verifyTitle.textContent = dict.verifyTitle;
+      if (verifyDesc && !verifyDesc.dataset.hasCustomEmail) verifyDesc.textContent = dict.verifyDesc;
+
+      setLabelWithStar('login-username', dict.lblLoginUser);
+      setLabelWithStar('login-password', dict.lblLoginPass);
+      setLabelWithStar('reg-email', dict.lblRegEmail);
+      setLabelWithStar('reg-username', dict.lblRegUser);
+      setLabelWithStar('reg-password', dict.lblRegPass);
+      setLabelWithStar('reg-password2', dict.lblRegPass2);
+      setLabelWithStar('verify-code', dict.lblVerifyCode);
+
+      const phMap = {
+        'login-username': dict.phLoginUser,
+        'login-password': dict.phLoginPass,
+        'reg-email': dict.phRegEmail,
+        'reg-username': dict.phRegUser,
+        'reg-password': dict.phRegPass,
+        'reg-password2': dict.phRegPass2
+      };
+      Object.entries(phMap).forEach(([id, ph]) => {
+        const el = document.getElementById(id);
+        if (el) el.placeholder = ph;
+      });
 
       Object.entries(dict.nav).forEach(([tab, label]) => {
         const span = document.querySelector(`#nav-${tab} .nav-item-left span`);
