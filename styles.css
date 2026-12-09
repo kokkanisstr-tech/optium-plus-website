@@ -1589,3 +1589,184 @@ a {
 
 
 
+
+/* ============================================================================
+   Subscription Screen (FREE / PREMIUM / OWNER — Mobile-First Glass Cards)
+   ============================================================================ */
+.sub-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  max-width: 980px;
+}
+
+.sub-status-banner {
+  border-radius: 18px;
+  padding: 20px 22px;
+  background: var(--surface, #1d2028);
+  border: 1px solid var(--border, rgba(255, 255, 255, 0.1));
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.sub-status-banner.owner {
+  background: linear-gradient(135deg, rgba(37, 99, 235, 0.22), rgba(124, 58, 237, 0.16));
+  border-color: rgba(96, 165, 250, 0.48);
+}
+
+.sub-status-title {
+  font-size: 19px;
+  font-weight: 700;
+  margin: 0 0 4px;
+}
+
+.sub-status-desc {
+  margin: 0;
+  font-size: 13.5px;
+  opacity: 0.82;
+}
+
+.sub-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  background: rgba(96, 165, 250, 0.18);
+  color: #60a5fa;
+  border: 1px solid rgba(96, 165, 250, 0.35);
+}
+
+.sub-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+@media (max-width: 780px) {
+  .sub-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.sub-card {
+  border-radius: 20px;
+  padding: 24px 22px;
+  background: var(--surface, #1a1d24);
+  border: 1px solid var(--border, rgba(255, 255, 255, 0.1));
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  position: relative;
+}
+
+.sub-card.premium {
+  background: linear-gradient(180deg, rgba(29, 78, 216, 0.16) 0%, rgba(15, 23, 42, 0.12) 100%), var(--surface, #1a1d24);
+  border-color: rgba(59, 130, 246, 0.45);
+  box-shadow: 0 12px 32px rgba(37, 99, 235, 0.12);
+}
+
+.sub-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.sub-tier-name {
+  font-size: 13px;
+  font-weight: 700;
+  opacity: 0.85;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.sub-card-title {
+  font-size: 21px;
+  font-weight: 800;
+  margin: 0;
+}
+
+.sub-card-subtitle {
+  font-size: 13.5px;
+  opacity: 0.78;
+  margin: 0;
+}
+
+.sub-price {
+  font-size: 28px;
+  font-weight: 800;
+  margin: 4px 0;
+}
+
+.sub-price span {
+  font-size: 13.5px;
+  font-weight: 500;
+  opacity: 0.72;
+}
+
+.sub-cta {
+  width: 100%;
+  height: 44px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  border: 1px solid var(--border, rgba(255, 255, 255, 0.14));
+  background: transparent;
+  color: inherit;
+  transition: transform 0.15s ease, background 0.15s ease, opacity 0.15s ease;
+}
+
+.sub-cta.primary {
+  background: #2563eb;
+  border-color: #3b82f6;
+  color: #ffffff;
+}
+
+.sub-cta.primary:hover {
+  background: #1d4ed8;
+  transform: translateY(-1px);
+}
+
+.sub-cta:disabled {
+  opacity: 0.6;
+  cursor: default;
+  transform: none;
+}
+
+.sub-features {
+  list-style: none;
+  padding: 0;
+  margin: 6px 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 13.5px;
+}
+
+.sub-features li {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  line-height: 1.4;
+}
+
+.sub-notice {
+  border-radius: 12px;
+  padding: 12px 14px;
+  font-size: 13px;
+  background: rgba(59, 130, 246, 0.12);
+  border: 1px solid rgba(59, 130, 246, 0.3);
+  display: none;
+}
+
+.sub-notice.show {
+  display: block;
+}

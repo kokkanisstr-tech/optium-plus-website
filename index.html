@@ -99,8 +99,8 @@
         <!-- Login Form -->
         <form class="auth-form" id="login-form" autocomplete="on" novalidate>
           <div class="field-row">
-            <label class="field-label" for="login-username">Логин <span class="req-star">*</span></label>
-            <input type="text" class="input" id="login-username" name="username" placeholder="Введите логин (например, kok)" required autocomplete="username">
+            <label class="field-label" for="login-username">Логин или Email <span class="req-star">*</span></label>
+            <input type="text" class="input" id="login-username" name="username" placeholder="Введите логин или email (например, kok)" required autocomplete="username">
           </div>
           <div class="field-row">
             <label class="field-label" for="login-password">Пароль <span class="req-star">*</span></label>
@@ -119,6 +119,10 @@
             <label class="field-label" for="reg-username">Логин <span class="req-star">*</span></label>
             <input type="text" class="input" id="reg-username" placeholder="От 3 символов: латиница, цифры, _ или -" required minlength="3">
             <span class="field-hint" id="hint-reg-username"></span>
+          </div>
+          <div class="field-row">
+            <label class="field-label" for="reg-email">Email (необязательно)</label>
+            <input type="email" class="input" id="reg-email" placeholder="name@example.com" autocomplete="email">
           </div>
           <div class="field-row">
             <label class="field-label" for="reg-password">Пароль <span class="req-star">*</span></label>
@@ -195,6 +199,14 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
             <span>Интеграции</span>
           </span>
+        </button>
+
+        <button type="button" class="nav-item" data-tab="subscription" id="nav-subscription" role="tab" aria-selected="false">
+          <span class="nav-item-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            <span>Подписка</span>
+          </span>
+          <span class="nav-badge" id="badge-plan">FREE</span>
         </button>
       </nav>
 
@@ -297,6 +309,10 @@
       <button type="button" class="mobile-nav-item" data-tab="history">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>
         <span>История</span>
+      </button>
+      <button type="button" class="mobile-nav-item" data-tab="subscription">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        <span>Тариф</span>
       </button>
       <button type="button" class="mobile-nav-item" data-tab="settings">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
