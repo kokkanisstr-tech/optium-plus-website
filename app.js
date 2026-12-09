@@ -1853,8 +1853,8 @@
      Boot & Global Listeners
      ------------------------------------------------------------------------ */
   document.addEventListener('DOMContentLoaded', async () => {
-    // One-time cleanup of all previously created local accounts & sessions
-    const ACCOUNTS_RESET_FLAG = 'optium_accounts_wiped_v3';
+    // Full cleanup of all previously created local accounts, emails & sessions (zero pre-seeded accounts)
+    const ACCOUNTS_RESET_FLAG = 'optium_accounts_wiped_v4';
     try {
       if (!localStorage.getItem(ACCOUNTS_RESET_FLAG)) {
         localStorage.removeItem(USERS_KEY);
@@ -1865,8 +1865,6 @@
         localStorage.setItem(ACCOUNTS_RESET_FLAG, '1');
       }
     } catch (_) {}
-
-    await ensureTestUser();
 
     // Restore active session if present
     const savedLogin = localStorage.getItem(SESSION_KEY);
