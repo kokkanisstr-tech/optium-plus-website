@@ -97,35 +97,38 @@
         <div class="auth-success" id="auth-success" role="status"></div>
 
         <!-- Login Form -->
-        <form class="auth-form" id="login-form" autocomplete="on">
+        <form class="auth-form" id="login-form" autocomplete="on" novalidate>
           <div class="field-row">
-            <label class="field-label" for="login-username">Логин</label>
+            <label class="field-label" for="login-username">Логин <span class="req-star">*</span></label>
             <input type="text" class="input" id="login-username" name="username" placeholder="Введите логин (например, kok)" required autocomplete="username">
           </div>
           <div class="field-row">
-            <label class="field-label" for="login-password">Пароль</label>
-            <input type="password" class="input" id="login-password" name="password" placeholder="Введите пароль" required autocomplete="current-password">
+            <label class="field-label" for="login-password">Пароль <span class="req-star">*</span></label>
+            <input type="password" class="input" id="login-password" name="password" placeholder="Введите пароль (например, 1234)" required autocomplete="current-password">
           </div>
           <button type="submit" class="btn btn-primary" id="btn-login-submit" style="height:40px;width:100%;margin-top:4px;">Войти в Optium+</button>
         </form>
 
         <!-- Registration Form -->
-        <form class="auth-form" id="register-form" style="display:none;" autocomplete="off">
+        <form class="auth-form" id="register-form" style="display:none;" autocomplete="off" novalidate>
           <div class="field-row">
             <label class="field-label" for="reg-name">Имя (необязательно)</label>
             <input type="text" class="input" id="reg-name" placeholder="Как к вам обращаться">
           </div>
           <div class="field-row">
-            <label class="field-label" for="reg-username">Логин</label>
-            <input type="text" class="input" id="reg-username" placeholder="Придумайте логин (от 3 символов)" required minlength="3">
+            <label class="field-label" for="reg-username">Логин <span class="req-star">*</span></label>
+            <input type="text" class="input" id="reg-username" placeholder="От 3 символов: латиница, цифры, _ или -" required minlength="3">
+            <span class="field-hint" id="hint-reg-username"></span>
           </div>
           <div class="field-row">
-            <label class="field-label" for="reg-password">Пароль</label>
+            <label class="field-label" for="reg-password">Пароль <span class="req-star">*</span></label>
             <input type="password" class="input" id="reg-password" placeholder="Минимум 4 символа" required minlength="4">
+            <span class="field-hint" id="hint-reg-password"></span>
           </div>
           <div class="field-row">
-            <label class="field-label" for="reg-password2">Повторите пароль</label>
+            <label class="field-label" for="reg-password2">Повторите пароль <span class="req-star">*</span></label>
             <input type="password" class="input" id="reg-password2" placeholder="Повторите пароль" required minlength="4">
+            <span class="field-hint" id="hint-reg-password2"></span>
           </div>
           <button type="submit" class="btn btn-primary" id="btn-reg-submit" style="height:40px;width:100%;margin-top:4px;">Создать аккаунт</button>
         </form>
@@ -247,6 +250,12 @@
         </div>
       </header>
 
+      <!-- Processing indicator bar -->
+      <div class="busy-bar" id="busy-bar" role="status" aria-live="polite">
+        <span class="busy-spinner" aria-hidden="true"></span>
+        <span id="busy-text">Обрабатывается…</span>
+      </div>
+
       <!-- Hidden file inputs for real local file & folder picking -->
       <input type="file" id="file-picker" multiple hidden>
       <input type="file" id="folder-picker" webkitdirectory directory multiple hidden>
@@ -294,6 +303,18 @@
         <span>Настройки</span>
       </button>
     </nav>
+  </div>
+
+  <!-- Confirmation Modal for Irreversible Actions -->
+  <div class="modal-backdrop" id="confirm-modal" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+    <div class="modal-card">
+      <h3 class="modal-title" id="confirm-title">Подтвердите действие</h3>
+      <p class="modal-body" id="confirm-body">Вы уверены?</p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary btn-sm" id="confirm-cancel">Отмена</button>
+        <button type="button" class="btn btn-danger btn-sm" id="confirm-ok">Подтвердить</button>
+      </div>
+    </div>
   </div>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>

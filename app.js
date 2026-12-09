@@ -335,6 +335,39 @@
     setStatus(msg);
   }
 
+  function setBusy(active, msg = 'Обрабатывается…') {
+    const bar = document.getElementById('busy-bar');
+    const txt = document.getElementById('busy-text');
+    if (txt) txt.textContent = msg;
+    bar?.classList.toggle('show', !!active);
+  }
+
+  function askConfirm(title, body, onConfirm) {
+    const modal = document.getElementById('confirm-modal');
+    const tEl = document.getElementById('confirm-title');
+    const bEl = document.getElementById('confirm-body');
+    const okBtn = document.getElementById('confirm-ok');
+    const cancelBtn = document.getElementById('confirm-cancel');
+    if (!modal || !okBtn || !cancelBtn) {
+      onConfirm();
+      return;
+    }
+    if (tEl) tEl.textContent = title;
+    if (bEl) bEl.textContent = body;
+    modal.classList.add('open');
+
+    const close = () => {
+      modal.classList.remove('open');
+      okBtn.onclick = null;
+      cancelBtn.onclick = null;
+    };
+    cancelBtn.onclick = close;
+    okBtn.onclick = () => {
+      close();
+      onConfirm();
+    };
+  }
+
   function pillClass(c) {
     if (c >= 0.85) return 'pill-ok';
     if (c >= 0.60) return 'pill-warn';
@@ -1225,15 +1258,33 @@
 
     root.querySelectorAll('[data-del-folder]').forEach(btn => {
       btn.addEventListener('click', () => {
-        s.watchedFolders.splice(Number(btn.dataset.delFolder), 1);
-        saveState();
-        renderApp();
+        const idx = Number(btn.dataset.delFolder);
+        const dir = s.watchedFolders[idx];
+        askConfirm(
+          'Удалить наблюдаемую папку?',
+          `Папка «${dir}» больше не будет отслеживаться приложением. Сами файлы на диске останутся нетронутыми.`,
+          () => {
+            s.watchedFolders.splice(idx, 1);
+            saveState();
+            showToast(`Папка удалена из наблюдения: ${dir}`);
+            renderApp();
+          }
+        );
       });
     });
 
     document.getElementById('btn-add-folder')?.addEventListener('click', () => {
-      const val = document.getElementById('new-folder-input')?.value.trim();
-      if (!val) return;
+      const inp = document.getElementById('new-folder-input');
+      const val = inp?.value.trim();
+      if (!val) {
+        showToast('Укажите путь к папке перед добавлением.');
+        inp?.focus();
+        return;
+      }
+      if (s.watchedFolders.includes(val)) {
+        showToast('Эта папка уже добавлена в список наблюдения.');
+        return;
+      }
       s.watchedFolders.push(val);
       saveState();
       showToast(`Добавлена наблюдаемая папка: ${val}`);
@@ -1241,15 +1292,26 @@
     });
 
     document.getElementById('btn-clear-rules')?.addEventListener('click', () => {
-      state.filenameRules = {};
-      saveState();
-      showToast('Запомненные правила очищены');
-      renderApp();
+      askConfirm(
+        'Очистить запомненные правила?',
+        'Все сохранённые соответствия «имя файла → категория» будут удалены.',
+        () => {
+          state.filenameRules = {};
+          saveState();
+          showToast('Запомненные правила очищены');
+          renderApp();
+        }
+      );
     });
 
     document.getElementById('btn-save-settings')?.addEventListener('click', () => {
+      const maxMb = Number(document.getElementById('inp-max-mb')?.value);
+      if (!Number.isFinite(maxMb) || maxMb < 1 || maxMb > 4096) {
+        showToast('Размер файла должен быть от 1 до 4096 МБ.');
+        return;
+      }
       s.exclusions = document.getElementById('inp-exclusions')?.value || '';
-      s.maxFileMb = Number(document.getElementById('inp-max-mb')?.value) || 256;
+      s.maxFileMb = maxMb;
       s.recursiveWatch = !!document.getElementById('set-recursive')?.checked;
       s.startWithWindows = !!document.getElementById('set-startup')?.checked;
       s.aiMode = document.getElementById('sel-ai-mode')?.value || 'Off';
@@ -1260,13 +1322,19 @@
     });
 
     document.getElementById('btn-reset-all')?.addEventListener('click', () => {
-      const theme = state.theme;
-      state = createDefaultState();
-      state.theme = theme;
-      sessionBlobs.clear();
-      saveState();
-      showToast('Состояние приложения сброшено к начальным данным');
-      renderApp();
+      askConfirm(
+        'Сбросить все данные профиля?',
+        'Текущий список файлов, история операций и сохранённые правила будут возвращены к исходному демо-состоянию. Действие необратимо.',
+        () => {
+          const theme = state.theme;
+          state = createDefaultState();
+          state.theme = theme;
+          sessionBlobs.clear();
+          saveState();
+          showToast('Состояние приложения сброшено к начальным данным');
+          renderApp();
+        }
+      );
     });
   }
 
@@ -1568,6 +1636,46 @@
       }
 
       enterAppAsUser(user, true);
+    });
+
+    // Real-time inline validation before submit (preserves entered data)
+    const regUserInp = document.getElementById('reg-username');
+    const regPassInp = document.getElementById('reg-password');
+    const regPass2Inp = document.getElementById('reg-password2');
+    const hintUser = document.getElementById('hint-reg-username');
+    const hintPass = document.getElementById('hint-reg-password');
+    const hintPass2 = document.getElementById('hint-reg-password2');
+
+    function setHint(inp, el, msg, type) {
+      if (el) {
+        el.textContent = msg;
+        el.className = 'field-hint' + (type ? ' ' + type : '');
+      }
+      inp?.classList.toggle('invalid', type === 'err');
+    }
+
+    regUserInp?.addEventListener('input', () => {
+      const v = regUserInp.value.trim();
+      if (!v) setHint(regUserInp, hintUser, '', '');
+      else if (v.length < 3) setHint(regUserInp, hintUser, 'Минимум 3 символа.', 'err');
+      else if (!/^[a-zA-Z0-9._-]+$/.test(v)) setHint(regUserInp, hintUser, 'Разрешены только латиница, цифры, точки, _ и -.', 'err');
+      else if (loadUsers().some(u => u.username.toLowerCase() === v.toLowerCase())) setHint(regUserInp, hintUser, 'Этот логин уже занят.', 'err');
+      else setHint(regUserInp, hintUser, 'Логин свободен.', 'ok');
+    });
+
+    regPassInp?.addEventListener('input', () => {
+      const v = regPassInp.value;
+      if (!v) setHint(regPassInp, hintPass, '', '');
+      else if (v.length < 4) setHint(regPassInp, hintPass, 'Пароль должен содержать минимум 4 символа.', 'err');
+      else setHint(regPassInp, hintPass, 'Надёжность достаточная.', 'ok');
+      if (regPass2Inp?.value) regPass2Inp.dispatchEvent(new Event('input'));
+    });
+
+    regPass2Inp?.addEventListener('input', () => {
+      const v2 = regPass2Inp.value;
+      if (!v2) setHint(regPass2Inp, hintPass2, '', '');
+      else if (v2 !== regPassInp?.value) setHint(regPass2Inp, hintPass2, 'Пароли не совпадают.', 'err');
+      else setHint(regPass2Inp, hintPass2, 'Пароли совпадают.', 'ok');
     });
 
     // Registration submit

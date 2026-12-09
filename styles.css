@@ -1480,4 +1480,112 @@ a {
   }
 }
 
+/* ==========================================================================
+   Feedback: Processing Indicator, Confirmation Modal & Inline Validation
+   ========================================================================== */
+
+.req-star {
+  color: var(--danger);
+  margin-left: 2px;
+}
+
+.field-hint {
+  font-size: 11.5px;
+  color: var(--ink-3);
+  min-height: 16px;
+}
+
+.field-hint.err {
+  color: var(--danger);
+  font-weight: 500;
+}
+
+.field-hint.ok {
+  color: var(--ok);
+  font-weight: 500;
+}
+
+.input.invalid {
+  border-color: var(--danger);
+  box-shadow: 0 0 0 2px var(--danger-soft);
+}
+
+.busy-bar {
+  display: none;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 28px;
+  background: var(--lime-soft);
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.busy-bar.show {
+  display: flex;
+}
+
+.busy-spinner {
+  width: 15px;
+  height: 15px;
+  border: 2px solid var(--border-strong);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: optSpin 0.7s linear infinite;
+}
+
+@keyframes optSpin {
+  to { transform: rotate(360deg); }
+}
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 250;
+  background: rgba(8, 18, 13, 0.56);
+  backdrop-filter: blur(4px);
+  display: none;
+  place-items: center;
+  padding: 20px;
+}
+
+.modal-backdrop.open {
+  display: grid;
+}
+
+.modal-card {
+  width: 100%;
+  max-width: 420px;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-md);
+  padding: 22px 24px;
+  box-shadow: var(--shadow-md);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.modal-title {
+  font-size: 16.5px;
+  font-weight: 700;
+  margin: 0;
+}
+
+.modal-body {
+  font-size: 13.5px;
+  color: var(--ink-2);
+  margin: 0;
+  line-height: 1.55;
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+
 
