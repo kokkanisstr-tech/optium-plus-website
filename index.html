@@ -88,6 +88,11 @@
       </div>
 
       <div class="auth-form-pane">
+        <div class="lang-switch auth-lang-switch" role="group" aria-label="Язык">
+          <button type="button" class="lang-btn" data-lang="kk">ҚАЗ</button>
+          <button type="button" class="lang-btn active" data-lang="ru">РУС</button>
+          <button type="button" class="lang-btn" data-lang="en">ENG</button>
+        </div>
         <div class="auth-tabs" role="tablist" aria-label="Выбор режима входа">
           <button type="button" class="auth-tab active" data-auth-mode="login" id="auth-tab-login" role="tab" aria-selected="true">Вход</button>
           <button type="button" class="auth-tab" data-auth-mode="register" id="auth-tab-register" role="tab" aria-selected="false">Регистрация</button>
@@ -273,6 +278,12 @@
           </form>
 
           <button type="button" class="btn btn-lime btn-sm install-pwa-btn" id="btn-install-pwa" style="display:none;">Установить</button>
+
+          <div class="lang-switch" role="group" aria-label="Язык">
+            <button type="button" class="lang-btn" data-lang="kk">ҚАЗ</button>
+            <button type="button" class="lang-btn active" data-lang="ru">РУС</button>
+            <button type="button" class="lang-btn" data-lang="en">ENG</button>
+          </div>
 
           <button type="button" class="theme-pill" id="theme-toggle" aria-pressed="false">
             <svg id="theme-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>

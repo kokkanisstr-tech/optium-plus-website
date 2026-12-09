@@ -1854,7 +1854,7 @@
      ------------------------------------------------------------------------ */
   document.addEventListener('DOMContentLoaded', async () => {
     // Full cleanup of all previously created local accounts, emails & sessions (zero pre-seeded accounts)
-    const ACCOUNTS_RESET_FLAG = 'optium_accounts_wiped_v4';
+    const ACCOUNTS_RESET_FLAG = 'optium_accounts_wiped_v5';
     try {
       if (!localStorage.getItem(ACCOUNTS_RESET_FLAG)) {
         localStorage.removeItem(USERS_KEY);
@@ -1865,6 +1865,99 @@
         localStorage.setItem(ACCOUNTS_RESET_FLAG, '1');
       }
     } catch (_) {}
+
+    // Language Switcher (KK / RU / EN)
+    const LANG_KEY = 'optium_lang_v1';
+    const UI_I18N = {
+      ru: {
+        authLogin: 'Вход', authRegister: 'Регистрация', authSubmitLogin: 'Войти в Optium+',
+        nav: { home: 'Главная', search: 'Быстрый поиск', review: 'На проверку', history: 'История', settings: 'Настройки', api: 'Интеграции', subscription: 'Подписка' },
+        mob: { home: 'Главная', search: 'Поиск', review: 'Проверка', history: 'История', subscription: 'Тариф', settings: 'Настройки' },
+        headings: {
+          home: ['Главная', 'Файлы, сортировка и быстрый доступ.'],
+          search: ['Быстрый поиск', 'Поиск файлов обычными словами по содержимому и OCR.'],
+          review: ['На проверку', 'Низкая уверенность, конфликт формата и карантин до решения пользователя.'],
+          history: ['История', 'Журнал операций, повторный анализ, отмена перемещения и экспорт CSV.'],
+          settings: ['Настройки', 'Наблюдаемые папки, исключения, режимы ИИ и параметры приложения.'],
+          api: ['Интеграции', 'Локальный loopback REST API, токены доступа и MCP-сервер.'],
+          subscription: ['Подписка', 'Тарифы FREE и PREMIUM, статус доступа и преимущества Optium+.']
+        },
+        logout: 'Выйти', searchBtn: 'Найти', searchPlaceholder: 'Поиск по имени и содержимому…'
+      },
+      kk: {
+        authLogin: 'Кіру', authRegister: 'Тіркелу', authSubmitLogin: 'Optium+ жүйесіне кіру',
+        nav: { home: 'Басты бет', search: 'Жылдам іздеу', review: 'Тексеруге', history: 'Тарих', settings: 'Баптаулар', api: 'Интеграциялар', subscription: 'Жазылым' },
+        mob: { home: 'Басты', search: 'Іздеу', review: 'Тексеру', history: 'Тарих', subscription: 'Тариф', settings: 'Баптау' },
+        headings: {
+          home: ['Басты бет', 'Файлдар, сұрыптау және жылдам қолжетімділік.'],
+          search: ['Жылдам іздеу', 'Файлдарды атауы, мазмұны және OCR арқылы іздеу.'],
+          review: ['Тексеруге', 'Төмен сенімділік, формат сәйкессіздігі және карантин.'],
+          history: ['Тарих', 'Операциялар журналы, қайта талдау және CSV экспорты.'],
+          settings: ['Баптаулар', 'Бақыланатын бумалар, ИИ режимі және қолданба параметрлері.'],
+          api: ['Интеграциялар', 'Жергілікті REST API, токендер және MCP сервері.'],
+          subscription: ['Жазылым', 'FREE және PREMIUM тарифтері, қолжетімділік мәртебесі.']
+        },
+        logout: 'Шығу', searchBtn: 'Іздеу', searchPlaceholder: 'Атауы және мазмұны бойынша іздеу…'
+      },
+      en: {
+        authLogin: 'Sign In', authRegister: 'Sign Up', authSubmitLogin: 'Sign in to Optium+',
+        nav: { home: 'Home', search: 'Quick Search', review: 'Review', history: 'History', settings: 'Settings', api: 'Integrations', subscription: 'Subscription' },
+        mob: { home: 'Home', search: 'Search', review: 'Review', history: 'History', subscription: 'Plan', settings: 'Settings' },
+        headings: {
+          home: ['Home', 'Files, smart sorting, and quick access.'],
+          search: ['Quick Search', 'Natural-language search by file name, content, and OCR.'],
+          review: ['Review', 'Low confidence, extension conflicts, and quarantine items.'],
+          history: ['History', 'Activity log, re-analysis, undo moves, and CSV export.'],
+          settings: ['Settings', 'Watch folders, exclusions, AI modes, and preferences.'],
+          api: ['Integrations', 'Local loopback REST API, access tokens, and MCP server.'],
+          subscription: ['Subscription', 'FREE and PREMIUM plans, access status, and benefits.']
+        },
+        logout: 'Sign Out', searchBtn: 'Search', searchPlaceholder: 'Search by name and content…'
+      }
+    };
+
+    function applyWebLanguage(lang) {
+      const code = UI_I18N[lang] ? lang : 'ru';
+      const dict = UI_I18N[code];
+      try { localStorage.setItem(LANG_KEY, code); } catch (_) {}
+      document.documentElement.lang = code;
+      Object.assign(TAB_HEADINGS, dict.headings);
+
+      document.querySelectorAll('.lang-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.lang === code);
+      });
+      const loginTab = document.getElementById('auth-tab-login');
+      const regTab = document.getElementById('auth-tab-register');
+      const loginSubmit = document.getElementById('btn-login-submit');
+      if (loginTab) loginTab.textContent = dict.authLogin;
+      if (regTab) regTab.textContent = dict.authRegister;
+      if (loginSubmit) loginSubmit.textContent = dict.authSubmitLogin;
+
+      Object.entries(dict.nav).forEach(([tab, label]) => {
+        const span = document.querySelector(`#nav-${tab} .nav-item-left span`);
+        if (span) span.textContent = label;
+      });
+      Object.entries(dict.mob).forEach(([tab, label]) => {
+        const span = document.querySelector(`.mobile-nav-item[data-tab="${tab}"] > span:last-child`);
+        if (span) span.textContent = label;
+      });
+      const logoutBtn = document.getElementById('btn-logout');
+      const mobLogout = document.getElementById('btn-mobile-logout');
+      const searchBtn = document.getElementById('global-search-btn');
+      const searchInp = document.getElementById('global-search-input');
+      if (logoutBtn) logoutBtn.textContent = dict.logout;
+      if (mobLogout) mobLogout.textContent = dict.logout;
+      if (searchBtn) searchBtn.textContent = dict.searchBtn;
+      if (searchInp) searchInp.placeholder = dict.searchPlaceholder;
+
+      if (currentUser) renderApp();
+    }
+
+    document.querySelectorAll('.lang-btn').forEach(btn => {
+      btn.addEventListener('click', () => applyWebLanguage(btn.dataset.lang));
+    });
+    const savedLang = (() => { try { return localStorage.getItem(LANG_KEY) || 'ru'; } catch (_) { return 'ru'; } })();
+    applyWebLanguage(savedLang);
 
     // Restore active session if present
     const savedLogin = localStorage.getItem(SESSION_KEY);

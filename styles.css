@@ -1828,3 +1828,36 @@ a {
   display: block;
 }
 
+
+/* Language Switcher (KK / RU / EN) */
+.lang-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--surface-subtle, rgba(197, 218, 149, 0.14));
+  border: 1px solid var(--border-strong, rgba(197, 218, 149, 0.22));
+}
+
+.auth-lang-switch {
+  align-self: flex-end;
+  margin-bottom: 10px;
+}
+
+.lang-btn {
+  border: 0;
+  background: transparent;
+  color: var(--ink-2, #9cb4a2);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 9px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease;
+}
+
+.lang-btn.active {
+  background: var(--lime, #C5DA95);
+  color: #12261C;
+}
