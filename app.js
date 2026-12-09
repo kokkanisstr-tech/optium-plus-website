@@ -51,8 +51,54 @@
     review: ['На проверку', 'Низкая уверенность, конфликт формата и карантин до решения пользователя.'],
     history: ['История', 'Журнал операций, повторный анализ, отмена перемещения и экспорт CSV.'],
     settings: ['Настройки', 'Наблюдаемые папки, исключения, режимы ИИ и параметры приложения.'],
-    api: ['Интеграции', 'Локальный loopback REST API, токены доступа и MCP-сервер.']
+    api: ['Интеграции', 'Локальный loopback REST API, токены доступа и MCP-сервер.'],
+    subscription: ['Подписка', 'Тарифы FREE и PREMIUM, статус доступа и преимущества Optium+.']
   };
+
+  const SUBSCRIPTION_CONFIG = {
+    premiumPriceKzt: 2499,
+    currency: '₸',
+    freeMaxWatchFolders: 3,
+    freeDailyAiLimit: 5,
+    ownerEmailSha256: '1187f4d592d1d15cf794ab16f004fb9feec6b4d56e06f9ddd6e28cda61e08f3c'
+  };
+
+  let cachedSubscription = {
+    tier: 'free',
+    status: 'active',
+    isOwner: false,
+    hasPremiumAccess: false
+  };
+
+  async function sha256Hex(text) {
+    const bytes = new TextEncoder().encode(text);
+    const buf = await crypto.subtle.digest('SHA-256', bytes);
+    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+  }
+
+  async function resolveWebSubscription(user) {
+    if (!user) {
+      cachedSubscription = { tier: 'free', status: 'none', isOwner: false, hasPremiumAccess: false };
+      return cachedSubscription;
+    }
+    const emailNorm = (user.email || '').trim().toLowerCase();
+    const loginNorm = (user.username || '').trim().toLowerCase();
+    let isOwner = false;
+    if (emailNorm && typeof crypto !== 'undefined' && crypto.subtle) {
+      const hash = await sha256Hex(emailNorm);
+      isOwner = hash === SUBSCRIPTION_CONFIG.ownerEmailSha256;
+    }
+    if (!isOwner && loginNorm.includes('@') && typeof crypto !== 'undefined' && crypto.subtle) {
+      const hash = await sha256Hex(loginNorm);
+      isOwner = hash === SUBSCRIPTION_CONFIG.ownerEmailSha256;
+    }
+    cachedSubscription = isOwner
+      ? { tier: 'owner', status: 'active', isOwner: true, hasPremiumAccess: true }
+      : { tier: 'free', status: 'active', isOwner: false, hasPremiumAccess: false };
+    const badge = document.getElementById('badge-plan');
+    if (badge) badge.textContent = isOwner ? 'OWNER' : 'FREE';
+    return cachedSubscription;
+  }
 
   function makeInitialFiles() {
     return [
@@ -1489,6 +1535,96 @@
     else if (state.activeTab === 'history') renderHistory(content);
     else if (state.activeTab === 'settings') renderSettings(content);
     else if (state.activeTab === 'api') renderApi(content);
+    else if (state.activeTab === 'subscription') renderSubscription(content);
+  }
+
+  function renderSubscription(root) {
+    const user = currentUser || null;
+    const sub = cachedSubscription;
+    const priceFormatted = SUBSCRIPTION_CONFIG.premiumPriceKzt.toLocaleString('ru-RU');
+
+    const bannerHtml = sub.isOwner
+      ? `
+        <div class="sub-status-banner owner">
+          <div>
+            <h2 class="sub-status-title">Optium+ Owner</h2>
+            <p class="sub-status-desc"><strong>Lifetime Premium</strong> · Полный доступ ко всем функциям проекта.</p>
+          </div>
+          <span class="sub-pill">Lifetime Premium</span>
+        </div>`
+      : `
+        <div class="sub-status-banner">
+          <div>
+            <h2 class="sub-status-title">Текущий тариф: FREE</h2>
+            <p class="sub-status-desc">Статус: активен · Лимиты: до ${SUBSCRIPTION_CONFIG.freeMaxWatchFolders} наблюдаемых папок и до ${SUBSCRIPTION_CONFIG.freeDailyAiLimit} запросов Optium AI в день.</p>
+          </div>
+          <span class="sub-pill">FREE · 0 ₸</span>
+        </div>`;
+
+    const premiumCtaHtml = sub.isOwner
+      ? `<button type="button" class="sub-cta" disabled>Активировано (Owner Lifetime Premium)</button>`
+      : `<button type="button" class="sub-cta primary" id="btn-upgrade-premium">✦ Перейти на Premium</button>`;
+
+    root.innerHTML = `
+      <div class="sub-shell">
+        ${bannerHtml}
+        <div class="sub-notice" id="sub-payment-notice" role="status"></div>
+        <div class="sub-grid">
+          <article class="sub-card">
+            <div class="sub-card-head">
+              <span class="sub-tier-name">FREE</span>
+              ${!sub.hasPremiumAccess ? '<span class="sub-pill">Текущий план</span>' : ''}
+            </div>
+            <h3 class="sub-card-title">Базовый Optium+</h3>
+            <p class="sub-card-subtitle">Локальная сортировка, SHA-256 и базовый поиск.</p>
+            <div class="sub-price">0 ₸ <span>/ месяц</span></div>
+            <button type="button" class="sub-cta" disabled>${sub.isOwner ? 'Включено в Owner' : 'Ваш текущий план'}</button>
+            <ul class="sub-features">
+              <li><span>✓</span><span>Локальная сортировка и добавление файлов</span></li>
+              <li><span>✓</span><span>SHA-256 защита от дубликатов</span></li>
+              <li><span>✓</span><span>Основной Dashboard и быстрый поиск</span></li>
+              <li><span>✓</span><span>Очередь проверки (Review) и история с откатом</span></li>
+              <li><span>•</span><span>До ${SUBSCRIPTION_CONFIG.freeMaxWatchFolders} наблюдаемых папок</span></li>
+              <li><span>•</span><span>Базовый Optium AI (до ${SUBSCRIPTION_CONFIG.freeDailyAiLimit} запросов/день)</span></li>
+            </ul>
+          </article>
+
+          <article class="sub-card premium">
+            <div class="sub-card-head">
+              <span class="sub-tier-name">PREMIUM</span>
+              <span class="sub-pill">РЕКОМЕНДУЕМЫЙ</span>
+            </div>
+            <h3 class="sub-card-title">Расширенные возможности</h3>
+            <p class="sub-card-subtitle">Максимум автоматизации, облачный ИИ и безлимит.</p>
+            <div class="sub-price">${priceFormatted} ₸ <span>/ месяц</span></div>
+            ${premiumCtaHtml}
+            <ul class="sub-features">
+              <li><span>✦</span><span>Все возможности бесплатного тарифа FREE</span></li>
+              <li><span>✦</span><span>Безлимитный Optium AI без дневных ограничений</span></li>
+              <li><span>✦</span><span>Облачный ИИ-анализ (Gemini / OpenAI / Claude)</span></li>
+              <li><span>✦</span><span>Расширенный ИИ-поиск и Vision/OCR для изображений</span></li>
+              <li><span>✦</span><span>Неограниченное количество наблюдаемых папок</span></li>
+              <li><span>✦</span><span>Расширенный экспорт CSV и полные REST/MCP интеграции</span></li>
+            </ul>
+          </article>
+        </div>
+      </div>`;
+
+    document.getElementById('btn-upgrade-premium')?.addEventListener('click', () => {
+      const msg = 'Оплата Premium скоро станет доступна';
+      const notice = document.getElementById('sub-payment-notice');
+      if (notice) {
+        notice.textContent = msg;
+        notice.classList.add('show');
+      }
+      showToast(msg);
+    });
+
+    if (user) {
+      resolveWebSubscription(user).then(updated => {
+        if (updated.isOwner !== sub.isOwner) renderSubscription(root);
+      });
+    }
   }
 
   /* ------------------------------------------------------------------------
@@ -1662,6 +1798,12 @@
 
   function enterAppAsUser(user, welcomeToast = true) {
     currentUser = user;
+    resolveWebSubscription(user).then(() => {
+      if (state && state.activeTab === 'subscription') {
+        const content = document.getElementById('app-content');
+        if (content) renderSubscription(content);
+      }
+    });
     try {
       localStorage.setItem(SESSION_KEY, user.username);
     } catch (_) {}
@@ -1757,6 +1899,9 @@
         return;
       }
 
+      if (typeof resolveWebSubscription === 'function') {
+        await resolveWebSubscription(user);
+      }
       enterAppAsUser(user, true);
     });
 
@@ -1872,6 +2017,7 @@
       pendingRegistration = {
         email,
         username,
+        displayName: username,
         passwordHash: await hashPassword(password),
         code,
         expiresAt: Date.now() + 5 * 60 * 1000,
@@ -1907,7 +2053,7 @@
     });
 
     // Registration Step 2: Verify 6-digit code & create account
-    document.getElementById('verify-form')?.addEventListener('submit', e => {
+    document.getElementById('verify-form')?.addEventListener('submit', async e => {
       e.preventDefault();
       clearAuthMessages();
       if (!pendingRegistration) {
@@ -1932,7 +2078,7 @@
       const users = loadUsers();
       const newUser = {
         username: pendingRegistration.username,
-        displayName: pendingRegistration.username,
+        displayName: pendingRegistration.displayName || pendingRegistration.username,
         email: pendingRegistration.email,
         emailVerified: true,
         passwordHash: pendingRegistration.passwordHash,
@@ -1945,6 +2091,9 @@
       clearInterval(resendTimerId);
       document.getElementById('verify-form')?.reset();
       document.getElementById('register-form')?.reset();
+      if (typeof resolveWebSubscription === 'function') {
+        await resolveWebSubscription(newUser);
+      }
       enterAppAsUser(newUser, true);
     });
 
