@@ -1,0 +1,26 @@
+{
+  "name": "Optium+ File Manager",
+  "short_name": "Optium+",
+  "description": "Умный локальный файловый менеджер, SHA-256 защита дубликатов, OCR и быстрый поиск.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#ECF1E1",
+  "theme_color": "#12261C",
+  "lang": "ru",
+  "icons": [
+    {
+      "src": "assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

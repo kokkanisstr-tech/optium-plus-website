@@ -2,13 +2,20 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#12261C">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Optium+">
   <title>Optium+ File Manager — Умный файловый менеджер, локальный анализ, OCR и ИИ-поиск</title>
-  <meta name="description" content="Optium+ File Manager — веб-приложение для сортировки файлов по содержимому, локального SHA-256 поиска дубликатов, быстрого поиска обычными словами, очереди проверки, истории операций и REST/MCP интеграций.">
+  <meta name="description" content="Optium+ File Manager — мобильное и веб-приложение для сортировки файлов по содержимому, локального SHA-256 поиска дубликатов, быстрого поиска обычными словами, очереди проверки, истории операций и REST/MCP интеграций.">
   <meta name="keywords" content="Optium, Optium+ File Manager, файловый менеджер, сортировка файлов, локальный OCR, ИИ поиск файлов, SHA-256 дубликаты, REST API, MCP">
   <meta name="author" content="Орынбеков Батыржан (kokkanisstr-tech)">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://kokkanisstr-tech.github.io/optium-plus-website/">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="assets/icon-192.png">
 
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://kokkanisstr-tech.github.io/optium-plus-website/">
@@ -229,10 +236,14 @@
             <button type="submit" class="btn btn-primary btn-sm" id="global-search-btn">Найти</button>
           </form>
 
+          <button type="button" class="btn btn-lime btn-sm install-pwa-btn" id="btn-install-pwa" style="display:none;">Установить</button>
+
           <button type="button" class="theme-pill" id="theme-toggle" aria-pressed="false">
             <svg id="theme-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
             <span id="theme-label">Тёмная тема</span>
           </button>
+
+          <button type="button" class="theme-pill mobile-only-btn" id="btn-mobile-logout" aria-label="Выйти из аккаунта">Выйти</button>
         </div>
       </header>
 
@@ -256,6 +267,33 @@
         </div>
       </footer>
     </div>
+
+    <!-- Native-style Mobile Bottom Navigation Bar -->
+    <nav class="mobile-bottom-nav" id="mobile-bottom-nav" aria-label="Мобильная навигация">
+      <button type="button" class="mobile-nav-item active" data-tab="home">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/></svg>
+        <span>Главная</span>
+      </button>
+      <button type="button" class="mobile-nav-item" data-tab="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <span>Поиск</span>
+      </button>
+      <button type="button" class="mobile-nav-item" data-tab="review">
+        <span class="mobile-nav-icon-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+          <span class="mobile-nav-dot" id="mobile-badge-review">0</span>
+        </span>
+        <span>Проверка</span>
+      </button>
+      <button type="button" class="mobile-nav-item" data-tab="history">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>
+        <span>История</span>
+      </button>
+      <button type="button" class="mobile-nav-item" data-tab="settings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span>Настройки</span>
+      </button>
+    </nav>
   </div>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>

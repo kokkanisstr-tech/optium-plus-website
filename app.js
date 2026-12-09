@@ -1386,9 +1386,14 @@
     const bS = document.getElementById('badge-sorted');
     const bR = document.getElementById('badge-review');
     const bH = document.getElementById('badge-history');
+    const mR = document.getElementById('mobile-badge-review');
     if (bS) bS.textContent = sortedCount;
     if (bR) bR.textContent = reviewCount;
     if (bH) bH.textContent = state.history.length;
+    if (mR) {
+      mR.textContent = reviewCount;
+      mR.setAttribute('data-zero', reviewCount === 0 ? '1' : '0');
+    }
 
     const engineInfo = document.getElementById('sidebar-engine-info');
     if (engineInfo) {
@@ -1401,10 +1406,10 @@
     if (tEl) tEl.textContent = title;
     if (sEl) sEl.textContent = sub;
 
-    document.querySelectorAll('.nav-item').forEach(btn => {
+    document.querySelectorAll('.nav-item, .mobile-nav-item').forEach(btn => {
       const act = btn.dataset.tab === state.activeTab;
       btn.classList.toggle('active', act);
-      btn.setAttribute('aria-selected', String(act));
+      if (btn.hasAttribute('aria-selected')) btn.setAttribute('aria-selected', String(act));
     });
 
     const content = document.getElementById('app-content');
@@ -1605,17 +1610,43 @@
       enterAppAsUser(newUser, true);
     });
 
-    // Logout
+    // Logout (desktop & mobile)
     document.getElementById('btn-logout')?.addEventListener('click', logoutUser);
+    document.getElementById('btn-mobile-logout')?.addEventListener('click', logoutUser);
 
-    // Sidebar navigation
-    document.querySelectorAll('.nav-item').forEach(btn => {
+    // Sidebar & Mobile Bottom Navigation
+    document.querySelectorAll('.nav-item, .mobile-nav-item').forEach(btn => {
       btn.addEventListener('click', () => {
         state.activeTab = btn.dataset.tab;
         saveState();
         renderApp();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
       });
     });
+
+    // PWA Install Prompt (Android / Chrome / Edge)
+    let deferredInstallPrompt = null;
+    const installBtn = document.getElementById('btn-install-pwa');
+    window.addEventListener('beforeinstallprompt', e => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      if (installBtn) installBtn.style.display = 'inline-flex';
+    });
+    installBtn?.addEventListener('click', async () => {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      const res = await deferredInstallPrompt.userChoice;
+      if (res && res.outcome === 'accepted') {
+        showToast('Optium+ устанавливается на устройство…');
+      }
+      deferredInstallPrompt = null;
+      installBtn.style.display = 'none';
+    });
+
+    // Register Service Worker for offline PWA support
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
 
     // Theme toggle
     document.getElementById('theme-toggle')?.addEventListener('click', () => {
