@@ -58,7 +58,7 @@
   </script>
 </head>
 <body>
-  <!-- Authentication Gate (Login & Self-Registration) -->
+  <!-- Authentication Gate (Login & Self-Registration with Email Code) -->
   <section class="auth-gate" id="auth-gate" aria-label="Вход и регистрация">
     <div class="auth-shell">
       <div class="auth-aside">
@@ -73,17 +73,17 @@
 
           <h2 class="auth-aside-title">Локальная сортировка, поиск и контроль файлов</h2>
           <p class="auth-aside-desc">
-            Войдите в свой профиль или зарегистрируйте новый — у каждого аккаунта своя база файлов, история операций и сохранённые правила.
+            Войдите в свой аккаунт или зарегистрируйтесь — у каждого пользователя изолированная база файлов, история операций и сохранённые правила сортировки.
           </p>
         </div>
 
         <div class="auth-test-card">
-          <div class="auth-test-label">ТЕСТОВЫЙ ВХОД</div>
-          <div class="auth-test-creds">
-            <span>Логин: <strong>kok</strong></span>
-            <span>Пароль: <strong>1234</strong></span>
-          </div>
-          <button type="button" class="btn btn-lime btn-sm" id="btn-fill-demo" style="width:100%;">Заполнить тестовые данные</button>
+          <div class="auth-test-label">ЗАЩИТА АККАУНТА</div>
+          <p style="margin:0;font-size:12px;color:var(--sidebar-muted);line-height:1.55;">
+            • Надёжный пароль (от 9 символов) с проверкой сложности<br>
+            • Подтверждение электронной почты 6-значным кодом<br>
+            • Хеширование паролей и файлов через SHA-256
+          </p>
         </div>
       </div>
 
@@ -99,21 +99,22 @@
         <!-- Login Form -->
         <form class="auth-form" id="login-form" autocomplete="on" novalidate>
           <div class="field-row">
-            <label class="field-label" for="login-username">Логин <span class="req-star">*</span></label>
-            <input type="text" class="input" id="login-username" name="username" placeholder="Введите логин (например, kok)" required autocomplete="username">
+            <label class="field-label" for="login-username">Логин или Email <span class="req-star">*</span></label>
+            <input type="text" class="input" id="login-username" name="username" placeholder="Введите логин или электронную почту" required autocomplete="username">
           </div>
           <div class="field-row">
             <label class="field-label" for="login-password">Пароль <span class="req-star">*</span></label>
-            <input type="password" class="input" id="login-password" name="password" placeholder="Введите пароль (например, 1234)" required autocomplete="current-password">
+            <input type="password" class="input" id="login-password" name="password" placeholder="Введите пароль" required autocomplete="current-password">
           </div>
-          <button type="submit" class="btn btn-primary" id="btn-login-submit" style="height:40px;width:100%;margin-top:4px;">Войти в Optium+</button>
+          <button type="submit" class="btn btn-primary" id="btn-login-submit" style="height:40px;width:100%;margin-top:4px;">Войти</button>
         </form>
 
-        <!-- Registration Form -->
+        <!-- Registration Step 1: Details & Strong Password -->
         <form class="auth-form" id="register-form" style="display:none;" autocomplete="off" novalidate>
           <div class="field-row">
-            <label class="field-label" for="reg-name">Имя (необязательно)</label>
-            <input type="text" class="input" id="reg-name" placeholder="Как к вам обращаться">
+            <label class="field-label" for="reg-email">Электронная почта <span class="req-star">*</span></label>
+            <input type="email" class="input" id="reg-email" placeholder="name@example.com" required autocomplete="email">
+            <span class="field-hint" id="hint-reg-email"></span>
           </div>
           <div class="field-row">
             <label class="field-label" for="reg-username">Логин <span class="req-star">*</span></label>
@@ -122,15 +123,39 @@
           </div>
           <div class="field-row">
             <label class="field-label" for="reg-password">Пароль <span class="req-star">*</span></label>
-            <input type="password" class="input" id="reg-password" placeholder="Минимум 4 символа" required minlength="4">
+            <input type="password" class="input" id="reg-password" placeholder="Больше 8 символов: буквы, цифры, символы" required minlength="9">
+            <div class="pw-strength-wrap" id="pw-strength-wrap" style="display:none;">
+              <div class="pw-strength-track"><div class="pw-strength-fill" id="pw-strength-fill"></div></div>
+              <span class="pw-strength-label" id="pw-strength-label"></span>
+            </div>
             <span class="field-hint" id="hint-reg-password"></span>
           </div>
           <div class="field-row">
             <label class="field-label" for="reg-password2">Повторите пароль <span class="req-star">*</span></label>
-            <input type="password" class="input" id="reg-password2" placeholder="Повторите пароль" required minlength="4">
+            <input type="password" class="input" id="reg-password2" placeholder="Повторите пароль" required minlength="9">
             <span class="field-hint" id="hint-reg-password2"></span>
           </div>
-          <button type="submit" class="btn btn-primary" id="btn-reg-submit" style="height:40px;width:100%;margin-top:4px;">Создать аккаунт</button>
+          <button type="submit" class="btn btn-primary" id="btn-reg-submit" style="height:40px;width:100%;margin-top:4px;">Отправить код на почту</button>
+        </form>
+
+        <!-- Registration Step 2: 6-digit Email Verification Code -->
+        <form class="auth-form" id="verify-form" style="display:none;" autocomplete="off" novalidate>
+          <div class="verify-box">
+            <div style="font-size:13px;font-weight:600;margin-bottom:4px;">Подтверждение электронной почты</div>
+            <div style="font-size:12.5px;color:var(--ink-2);" id="verify-email-desc">
+              Мы отправили 6-значный код подтверждения на вашу почту.
+            </div>
+          </div>
+          <div class="field-row">
+            <label class="field-label" for="verify-code">Код из письма (6 цифр) <span class="req-star">*</span></label>
+            <input type="text" inputmode="numeric" maxlength="6" class="input verify-code-input" id="verify-code" placeholder="000000" required>
+            <span class="field-hint" id="hint-verify-code"></span>
+          </div>
+          <button type="submit" class="btn btn-primary" id="btn-verify-submit" style="height:40px;width:100%;">Подтвердить и создать аккаунт</button>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <button type="button" class="btn btn-ghost btn-sm" id="btn-verify-back">← Изменить данные</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-resend-code">Отправить повторно</button>
+          </div>
         </form>
       </div>
     </div>

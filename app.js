@@ -1519,16 +1519,141 @@
     document.getElementById('auth-success')?.classList.remove('show');
   }
 
+  /* Optional real email delivery via EmailJS (fill in free keys from emailjs.com) */
+  const EMAILJS_CONFIG = {
+    serviceId: '',
+    templateId: '',
+    publicKey: ''
+  };
+
+  let pendingRegistration = null;
+  let resendTimerId = null;
+
+  function isValidEmail(email) {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email);
+  }
+
+  function evaluatePassword(pw, username = '', email = '') {
+    if (!pw) return { valid: false, level: 'none', percent: 0, label: '', reason: '' };
+
+    const lower = pw.toLowerCase();
+    const weakList = [
+      '123456789', '1234567890', '987654321', 'qwerty123', 'qwertyuiop',
+      'password1', 'password123', 'admin1234', 'iloveyou1', 'welcome12',
+      '000000000', '111111111', 'aaaaaaaaa', 'asdfghjkl', 'zxcvbnm12'
+    ];
+
+    if (pw.length <= 8) {
+      return {
+        valid: false, level: 'weak', percent: Math.min(30, pw.length * 4),
+        label: 'Короткий', reason: 'Пароль должен быть больше 8 символов (минимум 9).'
+      };
+    }
+
+    if (/^(.)\1+$/.test(pw) || weakList.some(w => lower.includes(w))) {
+      return {
+        valid: false, level: 'weak', percent: 25,
+        label: 'Слишком лёгкий', reason: 'Слишком лёгкий пароль — не используйте простые комбинации и повторы.'
+      };
+    }
+
+    if (username && username.length >= 3 && lower.includes(username.toLowerCase())) {
+      return {
+        valid: false, level: 'weak', percent: 28,
+        label: 'Слишком лёгкий', reason: 'Пароль не должен содержать ваш логин.'
+      };
+    }
+
+    const emailPrefix = email.split('@')[0] || '';
+    if (emailPrefix.length >= 3 && lower.includes(emailPrefix.toLowerCase())) {
+      return {
+        valid: false, level: 'weak', percent: 28,
+        label: 'Слишком лёгкий', reason: 'Пароль не должен совпадать с адресом почты.'
+      };
+    }
+
+    const hasLower = /[a-zа-яё]/.test(pw);
+    const hasUpper = /[A-ZА-ЯЁ]/.test(pw);
+    const hasDigit = /\d/.test(pw);
+    const hasSpecial = /[^a-zA-Zа-яА-ЯёЁ0-9]/.test(pw);
+    const classes = [hasLower, hasUpper, hasDigit, hasSpecial].filter(Boolean).length;
+
+    if (classes < 2) {
+      return {
+        valid: false, level: 'weak', percent: 34,
+        label: 'Слишком лёгкий', reason: 'Слишком лёгкий пароль — добавьте буквы и цифры или спецсимволы.'
+      };
+    }
+
+    if (pw.length >= 12 && classes >= 3) {
+      return { valid: true, level: 'strong', percent: 100, label: 'Надёжный', reason: 'Отличный надёжный пароль.' };
+    }
+    return { valid: true, level: 'medium', percent: 68, label: 'Хороший', reason: 'Пароль подходит (можно усилить заглавными буквами или символами).' };
+  }
+
+  function generateSixDigitCode() {
+    if (window.crypto && window.crypto.getRandomValues) {
+      const arr = new Uint32Array(1);
+      crypto.getRandomValues(arr);
+      return String(100000 + (arr[0] % 900000));
+    }
+    return String(Math.floor(100000 + Math.random() * 900000));
+  }
+
+  async function sendVerificationCodeEmail(email, username, code) {
+    if (EMAILJS_CONFIG.serviceId && EMAILJS_CONFIG.templateId && EMAILJS_CONFIG.publicKey) {
+      const res = await fetch('https://api.emailjs.com/api/v1.0/email/send', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          service_id: EMAILJS_CONFIG.serviceId,
+          template_id: EMAILJS_CONFIG.templateId,
+          user_id: EMAILJS_CONFIG.publicKey,
+          template_params: {
+            to_email: email,
+            to_name: username,
+            code: code,
+            app_name: 'Optium+ File Manager'
+          }
+        })
+      });
+      if (!res.ok) throw new Error('EmailJS delivery failed');
+      return { realEmail: true };
+    }
+    return { realEmail: false };
+  }
+
+  function startResendCooldown() {
+    const btn = document.getElementById('btn-resend-code');
+    if (!btn) return;
+    clearInterval(resendTimerId);
+    let sec = 60;
+    btn.disabled = true;
+    btn.textContent = `Повторно через ${sec}с`;
+    resendTimerId = setInterval(() => {
+      sec--;
+      if (sec <= 0) {
+        clearInterval(resendTimerId);
+        btn.disabled = false;
+        btn.textContent = 'Отправить повторно';
+      } else {
+        btn.textContent = `Повторно через ${sec}с`;
+      }
+    }, 1000);
+  }
+
   function switchAuthTab(mode) {
     clearAuthMessages();
     const loginForm = document.getElementById('login-form');
     const regForm = document.getElementById('register-form');
+    const verifyForm = document.getElementById('verify-form');
     const tabLogin = document.getElementById('auth-tab-login');
     const tabReg = document.getElementById('auth-tab-register');
     const isLogin = mode === 'login';
 
     if (loginForm) loginForm.style.display = isLogin ? 'flex' : 'none';
     if (regForm) regForm.style.display = isLogin ? 'none' : 'flex';
+    if (verifyForm) verifyForm.style.display = 'none';
     tabLogin?.classList.toggle('active', isLogin);
     tabLogin?.setAttribute('aria-selected', String(isLogin));
     tabReg?.classList.toggle('active', !isLogin);
@@ -1555,7 +1680,7 @@
     const label = user.displayName || user.username;
     if (avatar) avatar.textContent = label.slice(0, 2).toUpperCase();
     if (disp) disp.textContent = label;
-    if (tag) tag.textContent = '@' + user.username;
+    if (tag) tag.textContent = user.email ? user.email : '@' + user.username;
 
     applyTheme(state.theme);
     renderApp();
@@ -1566,6 +1691,8 @@
 
   function logoutUser() {
     currentUser = null;
+    pendingRegistration = null;
+    clearInterval(resendTimerId);
     try {
       localStorage.removeItem(SESSION_KEY);
     } catch (_) {}
@@ -1575,6 +1702,7 @@
     document.getElementById('auth-gate')?.classList.remove('hidden');
     document.getElementById('login-form')?.reset();
     document.getElementById('register-form')?.reset();
+    document.getElementById('verify-form')?.reset();
     switchAuthTab('login');
     showAuthSuccess('Вы вышли из аккаунта.');
   }
@@ -1600,32 +1728,26 @@
       btn.addEventListener('click', () => switchAuthTab(btn.dataset.authMode));
     });
 
-    // Quick-fill test account (kok / 1234)
-    document.getElementById('btn-fill-demo')?.addEventListener('click', () => {
-      switchAuthTab('login');
-      const u = document.getElementById('login-username');
-      const p = document.getElementById('login-password');
-      if (u) u.value = 'kok';
-      if (p) p.value = '1234';
-      clearAuthMessages();
-    });
-
-    // Login submit
+    // Login submit (supports username or email; owner kok/1234 works silently)
     document.getElementById('login-form')?.addEventListener('submit', async e => {
       e.preventDefault();
       clearAuthMessages();
-      const username = (document.getElementById('login-username')?.value || '').trim();
+      const identifier = (document.getElementById('login-username')?.value || '').trim();
       const password = document.getElementById('login-password')?.value || '';
 
-      if (!username || !password) {
-        showAuthError('Введите логин и пароль.');
+      if (!identifier || !password) {
+        showAuthError('Введите логин (или email) и пароль.');
         return;
       }
 
       const users = loadUsers();
-      const user = users.find(u => u.username.toLowerCase() === username.toLowerCase());
+      const low = identifier.toLowerCase();
+      const user = users.find(u =>
+        u.username.toLowerCase() === low ||
+        (u.email && u.email.toLowerCase() === low)
+      );
       if (!user) {
-        showAuthError('Пользователь с таким логином не найден. Зарегистрируйтесь или войдите как kok / 1234.');
+        showAuthError('Аккаунт не найден. Проверьте логин или зарегистрируйтесь.');
         return;
       }
 
@@ -1638,13 +1760,18 @@
       enterAppAsUser(user, true);
     });
 
-    // Real-time inline validation before submit (preserves entered data)
+    // Real-time inline validation for Registration
+    const regEmailInp = document.getElementById('reg-email');
     const regUserInp = document.getElementById('reg-username');
     const regPassInp = document.getElementById('reg-password');
     const regPass2Inp = document.getElementById('reg-password2');
+    const hintEmail = document.getElementById('hint-reg-email');
     const hintUser = document.getElementById('hint-reg-username');
     const hintPass = document.getElementById('hint-reg-password');
     const hintPass2 = document.getElementById('hint-reg-password2');
+    const pwWrap = document.getElementById('pw-strength-wrap');
+    const pwFill = document.getElementById('pw-strength-fill');
+    const pwLabel = document.getElementById('pw-strength-label');
 
     function setHint(inp, el, msg, type) {
       if (el) {
@@ -1653,6 +1780,14 @@
       }
       inp?.classList.toggle('invalid', type === 'err');
     }
+
+    regEmailInp?.addEventListener('input', () => {
+      const v = regEmailInp.value.trim();
+      if (!v) setHint(regEmailInp, hintEmail, '', '');
+      else if (!isValidEmail(v)) setHint(regEmailInp, hintEmail, 'Введите корректный адрес почты (например, name@mail.kz).', 'err');
+      else if (loadUsers().some(u => u.email && u.email.toLowerCase() === v.toLowerCase())) setHint(regEmailInp, hintEmail, 'Эта почта уже зарегистрирована.', 'err');
+      else setHint(regEmailInp, hintEmail, 'Почта подходит.', 'ok');
+    });
 
     regUserInp?.addEventListener('input', () => {
       const v = regUserInp.value.trim();
@@ -1665,9 +1800,22 @@
 
     regPassInp?.addEventListener('input', () => {
       const v = regPassInp.value;
-      if (!v) setHint(regPassInp, hintPass, '', '');
-      else if (v.length < 4) setHint(regPassInp, hintPass, 'Пароль должен содержать минимум 4 символа.', 'err');
-      else setHint(regPassInp, hintPass, 'Надёжность достаточная.', 'ok');
+      if (!v) {
+        if (pwWrap) pwWrap.style.display = 'none';
+        setHint(regPassInp, hintPass, '', '');
+        return;
+      }
+      const res = evaluatePassword(v, regUserInp?.value.trim() || '', regEmailInp?.value.trim() || '');
+      if (pwWrap) pwWrap.style.display = 'flex';
+      if (pwFill) {
+        pwFill.style.width = res.percent + '%';
+        pwFill.style.background = res.level === 'strong' ? 'var(--ok)' : (res.level === 'medium' ? 'var(--warn)' : 'var(--danger)');
+      }
+      if (pwLabel) {
+        pwLabel.textContent = res.label;
+        pwLabel.style.color = res.level === 'strong' ? 'var(--ok)' : (res.level === 'medium' ? 'var(--warn)' : 'var(--danger)');
+      }
+      setHint(regPassInp, hintPass, res.reason, res.valid ? 'ok' : 'err');
       if (regPass2Inp?.value) regPass2Inp.dispatchEvent(new Event('input'));
     });
 
@@ -1678,25 +1826,35 @@
       else setHint(regPass2Inp, hintPass2, 'Пароли совпадают.', 'ok');
     });
 
-    // Registration submit
+    // Registration Step 1: Validate & send 6-digit email verification code
     document.getElementById('register-form')?.addEventListener('submit', async e => {
       e.preventDefault();
       clearAuthMessages();
-      const displayName = (document.getElementById('reg-name')?.value || '').trim();
-      const username = (document.getElementById('reg-username')?.value || '').trim();
-      const password = document.getElementById('reg-password')?.value || '';
-      const password2 = document.getElementById('reg-password2')?.value || '';
+      const email = (regEmailInp?.value || '').trim();
+      const username = (regUserInp?.value || '').trim();
+      const password = regPassInp?.value || '';
+      const password2 = regPass2Inp?.value || '';
 
-      if (username.length < 3 || !/^[a-zA-Z0-9._-]+$/.test(username)) {
-        showAuthError('Логин должен содержать минимум 3 символа (латиница, цифры, точки, _ или -).');
+      if (!isValidEmail(email)) {
+        showAuthError('Укажите корректную электронную почту (например, name@mail.kz).');
+        regEmailInp?.focus();
         return;
       }
-      if (password.length < 4) {
-        showAuthError('Пароль должен содержать минимум 4 символа.');
+      if (username.length < 3 || !/^[a-zA-Z0-9._-]+$/.test(username)) {
+        showAuthError('Логин должен содержать минимум 3 символа (латиница, цифры, точки, _ или -).');
+        regUserInp?.focus();
+        return;
+      }
+
+      const pwCheck = evaluatePassword(password, username, email);
+      if (!pwCheck.valid) {
+        showAuthError(pwCheck.reason);
+        regPassInp?.focus();
         return;
       }
       if (password !== password2) {
         showAuthError('Пароли не совпадают.');
+        regPass2Inp?.focus();
         return;
       }
 
@@ -1705,17 +1863,117 @@
         showAuthError('Такой логин уже занят. Выберите другой.');
         return;
       }
+      if (users.some(u => u.email && u.email.toLowerCase() === email.toLowerCase())) {
+        showAuthError('Эта электронная почта уже зарегистрирована.');
+        return;
+      }
 
-      const newUser = {
+      const code = generateSixDigitCode();
+      pendingRegistration = {
+        email,
         username,
-        displayName: displayName || username,
         passwordHash: await hashPassword(password),
+        code,
+        expiresAt: Date.now() + 5 * 60 * 1000,
+        attempts: 0
+      };
+
+      const submitBtn = document.getElementById('btn-reg-submit');
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Отправка кода…';
+      }
+
+      try {
+        const delivery = await sendVerificationCodeEmail(email, username, code);
+        document.getElementById('register-form').style.display = 'none';
+        document.getElementById('verify-form').style.display = 'flex';
+        const desc = document.getElementById('verify-email-desc');
+        if (desc) {
+          desc.innerHTML = delivery.realEmail
+            ? `Мы отправили 6-значный код на <strong>${escapeHtml(email)}</strong>. Проверьте папку «Входящие» или «Спам».`
+            : `Код подтверждения для <strong>${escapeHtml(email)}</strong> сформирован.<br><span style="font-family:var(--font-mono);font-size:12px;">Локальный режим почты · Код: <strong>${code}</strong></span>`;
+        }
+        startResendCooldown();
+        document.getElementById('verify-code')?.focus();
+      } catch (_) {
+        showAuthError('Не удалось отправить письмо. Проверьте настройки почтового сервиса и попробуйте снова.');
+      } finally {
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Отправить код на почту';
+        }
+      }
+    });
+
+    // Registration Step 2: Verify 6-digit code & create account
+    document.getElementById('verify-form')?.addEventListener('submit', e => {
+      e.preventDefault();
+      clearAuthMessages();
+      if (!pendingRegistration) {
+        switchAuthTab('register');
+        return;
+      }
+      const entered = (document.getElementById('verify-code')?.value || '').trim();
+      if (Date.now() > pendingRegistration.expiresAt) {
+        showAuthError('Срок действия кода истёк. Нажмите «Отправить повторно».');
+        return;
+      }
+      pendingRegistration.attempts++;
+      if (pendingRegistration.attempts > 5) {
+        showAuthError('Слишком много неверных попыток. Запросите новый код.');
+        return;
+      }
+      if (entered !== pendingRegistration.code) {
+        showAuthError('Неверный 6-значный код. Проверьте цифры и попробуйте снова.');
+        return;
+      }
+
+      const users = loadUsers();
+      const newUser = {
+        username: pendingRegistration.username,
+        displayName: pendingRegistration.username,
+        email: pendingRegistration.email,
+        emailVerified: true,
+        passwordHash: pendingRegistration.passwordHash,
         isDemo: false,
         createdAt: nowStamp()
       };
       users.push(newUser);
       saveUsers(users);
+      pendingRegistration = null;
+      clearInterval(resendTimerId);
+      document.getElementById('verify-form')?.reset();
+      document.getElementById('register-form')?.reset();
       enterAppAsUser(newUser, true);
+    });
+
+    document.getElementById('btn-verify-back')?.addEventListener('click', () => {
+      clearAuthMessages();
+      document.getElementById('verify-form').style.display = 'none';
+      document.getElementById('register-form').style.display = 'flex';
+    });
+
+    document.getElementById('btn-resend-code')?.addEventListener('click', async () => {
+      if (!pendingRegistration) return;
+      clearAuthMessages();
+      const newCode = generateSixDigitCode();
+      pendingRegistration.code = newCode;
+      pendingRegistration.expiresAt = Date.now() + 5 * 60 * 1000;
+      pendingRegistration.attempts = 0;
+      try {
+        const delivery = await sendVerificationCodeEmail(pendingRegistration.email, pendingRegistration.username, newCode);
+        const desc = document.getElementById('verify-email-desc');
+        if (desc) {
+          desc.innerHTML = delivery.realEmail
+            ? `Новый 6-значный код отправлен на <strong>${escapeHtml(pendingRegistration.email)}</strong>.`
+            : `Новый код для <strong>${escapeHtml(pendingRegistration.email)}</strong> сформирован.<br><span style="font-family:var(--font-mono);font-size:12px;">Локальный режим почты · Код: <strong>${newCode}</strong></span>`;
+        }
+        showAuthSuccess('Новый код подтверждения отправлен.');
+        startResendCooldown();
+      } catch (_) {
+        showAuthError('Ошибка повторной отправки кода.');
+      }
     });
 
     // Logout (desktop & mobile)
