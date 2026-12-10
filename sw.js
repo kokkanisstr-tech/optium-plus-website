@@ -1,4 +1,4 @@
-const CACHE_NAME = 'optium-mobile-v5';
+const CACHE_NAME = 'optium-mobile-v6';
 const ASSETS = [
   './',
   './index.html',
@@ -24,20 +24,18 @@ self.addEventListener('activate', event => {
   );
 });
 
+// Network-first so design updates always appear immediately; cache is offline fallback.
 self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET') return;
   event.respondWith(
-    caches.match(event.request).then(cached => {
-      const network = fetch(event.request)
-        .then(res => {
-          if (res && res.status === 200 && res.type === 'basic') {
-            const copy = res.clone();
-            caches.open(CACHE_NAME).then(cache => cache.put(event.request, copy));
-          }
-          return res;
-        })
-        .catch(() => cached);
-      return cached || network;
-    })
+    fetch(event.request)
+      .then(res => {
+        if (res && res.status === 200 && res.type === 'basic') {
+          const copy = res.clone();
+          caches.open(CACHE_NAME).then(cache => cache.put(event.request, copy));
+        }
+        return res;
+      })
+      .catch(() => caches.match(event.request))
   );
 });
