@@ -37,6 +37,7 @@
 
   const SHORTCUTS = [
     { key: 'All', label: 'Все результаты', match: () => true },
+    { key: 'Favorites', label: '★ Избранное', match: f => !!f.favorite },
     { key: 'CSharp', label: 'C#', match: f => f.category === 'Programming/CSharp' },
     { key: 'Python', label: 'Python', match: f => f.category === 'Programming/Python' },
     { key: 'SQL', label: 'SQL', match: f => f.category === 'Programming/SQL' },
@@ -46,11 +47,12 @@
   ];
 
   const TAB_HEADINGS = {
-    home: ['Главная', 'Файлы, сортировка и быстрый доступ.'],
-    search: ['Быстрый поиск', 'Поиск файлов обычными словами по содержимому и OCR.'],
+    home: ['Главная', 'Файлы, сортировка, избранное и теги.'],
+    search: ['Быстрый поиск', 'Поиск файлов обычными словами по содержимому, OCR и тегам.'],
     review: ['На проверку', 'Низкая уверенность, конфликт формата и карантин до решения пользователя.'],
     history: ['История', 'Журнал операций, повторный анализ, отмена перемещения и экспорт CSV.'],
-    settings: ['Настройки', 'Наблюдаемые папки, исключения, режимы ИИ и параметры приложения.'],
+    analytics: ['Аналитика', 'Распределение хранилища по категориям, избранному и тегам.'],
+    settings: ['Настройки', 'Наблюдаемые папки, исключения, режимы ИИ и JSON резервные копии.'],
     api: ['Интеграции', 'Локальный loopback REST API, токены доступа и MCP-сервер.'],
     subscription: ['Подписка', 'Тарифы FREE и PREMIUM, статус доступа и преимущества Optium+.']
   };
@@ -230,12 +232,21 @@
     return out;
   }
 
+  function ensureFileMeta(file) {
+    if (!file || typeof file !== 'object') return file;
+    if (typeof file.favorite !== 'boolean') file.favorite = Boolean(file.favorite);
+    if (!Array.isArray(file.tags)) file.tags = [];
+    else file.tags = file.tags.filter(t => typeof t === 'string' && t.trim().length > 0);
+    return file;
+  }
+
   function createDefaultState() {
-    const files = makeInitialFiles();
+    const files = makeInitialFiles().map(ensureFileMeta);
     return {
       theme: 'dark',
       activeTab: 'home',
       shortcut: 'All',
+      tagFilter: '',
       selectedFileId: 'f1',
       searchQuery: '',
       historyFilter: 'All',
@@ -265,7 +276,7 @@
 
   async function hashPassword(plain) {
     const data = new TextEncoder().encode('optium_salt_v1:' + plain);
-    if (window.crypto && window.crypto.subtle) {
+    if (typeof window !== 'undefined' && window.crypto && window.crypto.subtle) {
       const buf = await crypto.subtle.digest('SHA-256', data);
       return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
     }
@@ -318,11 +329,13 @@
       if (!raw) return createDefaultState();
       const parsed = JSON.parse(raw);
       const def = createDefaultState();
-      return {
+      const merged = {
         ...def,
         ...parsed,
         settings: { ...def.settings, ...(parsed.settings || {}) }
       };
+      merged.files = Array.isArray(merged.files) ? merged.files.map(ensureFileMeta) : def.files;
+      return merged;
     } catch (_) {
       return createDefaultState();
     }
@@ -339,6 +352,128 @@
     } catch (_) {
       // ignore quota errors
     }
+  }
+
+  /* ------------------------------------------------------------------------
+     PW9 Modules: Favorites, Tags, Storage Analytics & JSON Backup
+     ------------------------------------------------------------------------ */
+  const MAX_TAGS_PER_FILE = 8;
+  const MAX_BACKUP_BYTES = 5 * 1024 * 1024;
+  const TAG_REGEX = /^[a-zA-Zа-яА-ЯёЁәіңғүұқөһӘІҢҒҮҰҚӨҺ0-9_-]{1,24}$/;
+
+  function normalizeTag(raw) {
+    if (typeof raw !== 'string') return '';
+    return raw.trim().replace(/^#+/, '').trim();
+  }
+
+  function toggleFavorite(file) {
+    if (!file) return { ok: false, error: 'Файл не найден.' };
+    ensureFileMeta(file);
+    file.favorite = !file.favorite;
+    return { ok: true, favorite: file.favorite };
+  }
+
+  function addTagToFile(file, rawTag) {
+    if (!file) return { ok: false, error: 'Файл не найден.' };
+    ensureFileMeta(file);
+    const tag = normalizeTag(rawTag);
+    if (!tag) return { ok: false, error: 'Введите название тега.' };
+    if (!TAG_REGEX.test(tag)) {
+      return { ok: false, error: 'Тег: 1–24 символа (буквы, цифры, _ или -, без пробелов и спецсимволов).' };
+    }
+    if (file.tags.some(t => t.toLowerCase() === tag.toLowerCase())) {
+      return { ok: false, error: `Тег #${tag} уже добавлен.` };
+    }
+    if (file.tags.length >= MAX_TAGS_PER_FILE) {
+      return { ok: false, error: `Максимум ${MAX_TAGS_PER_FILE} тегов на файл.` };
+    }
+    file.tags.push(tag);
+    return { ok: true, tag };
+  }
+
+  function removeTagFromFile(file, tag) {
+    if (!file) return { ok: false, error: 'Файл не найден.' };
+    ensureFileMeta(file);
+    const before = file.tags.length;
+    file.tags = file.tags.filter(t => t.toLowerCase() !== String(tag || '').toLowerCase());
+    return { ok: file.tags.length < before };
+  }
+
+  function computeStorageAnalytics(files) {
+    const list = Array.isArray(files) ? files.map(ensureFileMeta) : [];
+    const totalFiles = list.length;
+    const totalBytes = list.reduce((sum, f) => sum + (Number(f.size) || 0), 0);
+    const favoritesCount = list.filter(f => f.favorite).length;
+    const taggedFilesCount = list.filter(f => f.tags.length > 0).length;
+
+    const map = new Map();
+    list.forEach(f => {
+      const cat = f.category || 'Other';
+      const cur = map.get(cat) || { name: cat, count: 0, bytes: 0 };
+      cur.count += 1;
+      cur.bytes += Number(f.size) || 0;
+      map.set(cat, cur);
+    });
+
+    const categories = Array.from(map.values())
+      .map(c => ({
+        ...c,
+        percent: totalBytes > 0 ? +((c.bytes / totalBytes) * 100).toFixed(1) : 0
+      }))
+      .sort((a, b) => b.bytes - a.bytes);
+
+    return { totalFiles, totalBytes, favoritesCount, taggedFilesCount, categories };
+  }
+
+  function exportProfileBackupJson(st = state) {
+    const payload = {
+      app: 'OptiumPlusFileManager',
+      schemaVersion: 1,
+      exportedAt: new Date().toISOString(),
+      files: (st.files || []).map(f => ({ ...ensureFileMeta({ ...f }) })),
+      history: Array.isArray(st.history) ? st.history : [],
+      settings: st.settings || {},
+      filenameRules: st.filenameRules || {}
+    };
+    return JSON.stringify(payload, null, 2);
+  }
+
+  function validateBackupPayload(rawText) {
+    if (typeof rawText !== 'string' || !rawText.trim()) {
+      return { ok: false, error: 'Файл резервной копии пуст.' };
+    }
+    if (rawText.length > MAX_BACKUP_BYTES) {
+      return { ok: false, error: 'Размер JSON-файла превышает допустимый предел (5 МБ).' };
+    }
+    let parsed;
+    try {
+      parsed = JSON.parse(rawText);
+    } catch (_) {
+      return { ok: false, error: 'Повреждённый JSON: ошибка синтаксиса.' };
+    }
+    if (!parsed || typeof parsed !== 'object' || parsed.app !== 'OptiumPlusFileManager') {
+      return { ok: false, error: 'Неверная подпись резервной копии (ожидается OptiumPlusFileManager).' };
+    }
+    if (!Array.isArray(parsed.files) || !Array.isArray(parsed.history)) {
+      return { ok: false, error: 'В резервной копии отсутствуют обязательные списки files и history.' };
+    }
+    return { ok: true, payload: parsed };
+  }
+
+  function importProfileBackupJson(rawText, targetState = state) {
+    const check = validateBackupPayload(rawText);
+    if (!check.ok) return check;
+    const p = check.payload;
+    targetState.files = p.files.map(f => ensureFileMeta({ ...f }));
+    targetState.history = p.history.slice();
+    if (p.settings && typeof p.settings === 'object') {
+      targetState.settings = { ...targetState.settings, ...p.settings };
+    }
+    if (p.filenameRules && typeof p.filenameRules === 'object') {
+      targetState.filenameRules = { ...p.filenameRules };
+    }
+    targetState.tagFilter = '';
+    return { ok: true, filesCount: targetState.files.length };
   }
 
   /* ------------------------------------------------------------------------
@@ -661,13 +796,19 @@
      Tab Renderers
      ------------------------------------------------------------------------ */
   function renderHome(root) {
+    state.files.forEach(ensureFileMeta);
     const queued = state.files.filter(f => f.status === 'Queued');
     const sorted = state.files.filter(f => f.status === 'Sorted');
     const review = state.files.filter(f => f.status === 'Review');
     const errors = state.files.filter(f => f.status === 'Quarantine' || f.status === 'Error');
 
+    const allTags = Array.from(new Set(sorted.flatMap(f => f.tags || []))).sort();
     const activeShortcut = SHORTCUTS.find(s => s.key === state.shortcut) || SHORTCUTS[0];
-    const visibleSorted = sorted.filter(activeShortcut.match);
+    const visibleSorted = sorted.filter(f => {
+      if (!activeShortcut.match(f)) return false;
+      if (state.tagFilter && !(f.tags || []).some(t => t.toLowerCase() === state.tagFilter.toLowerCase())) return false;
+      return true;
+    });
     let selected = visibleSorted.find(f => f.id === state.selectedFileId) || visibleSorted[0] || null;
     if (selected) state.selectedFileId = selected.id;
 
@@ -747,13 +888,23 @@
           <span class="pill pill-neutral">Показано: ${visibleSorted.length}</span>
         </div>
 
+        ${allTags.length ? `
+          <div class="tag-list" style="margin-bottom:12px;" id="tag-filter-bar">
+            <button type="button" class="tag-chip ${!state.tagFilter ? 'active' : ''}" data-tag-filter="">Все теги</button>
+            ${allTags.map(t => `<button type="button" class="tag-chip ${state.tagFilter.toLowerCase() === t.toLowerCase() ? 'active' : ''}" data-tag-filter="${escapeHtml(t)}">#${escapeHtml(t)}</button>`).join('')}
+          </div>
+        ` : ''}
+
         <div class="split-grid">
           <div class="file-list" id="sorted-list">
             ${visibleSorted.length ? visibleSorted.map(f => `
               <div class="file-row ${selected && selected.id === f.id ? 'selected' : ''}" data-file-id="${f.id}">
-                <div style="min-width:0;">
-                  <div class="file-name">${escapeHtml(f.name)}</div>
-                  <div class="file-path">Sorted/${escapeHtml(f.category)}</div>
+                <div style="min-width:0;display:flex;align-items:center;gap:10px;">
+                  <button type="button" class="fav-btn ${f.favorite ? 'active' : ''}" data-fav-id="${f.id}" title="${f.favorite ? 'Убрать из избранного' : 'В избранное'}" aria-label="Избранное">${f.favorite ? '★' : '☆'}</button>
+                  <div style="min-width:0;">
+                    <div class="file-name">${escapeHtml(f.name)}</div>
+                    <div class="file-path">Sorted/${escapeHtml(f.category)}${f.tags && f.tags.length ? ' · ' + f.tags.map(t => '#' + escapeHtml(t)).join(' ') : ''}</div>
+                  </div>
                 </div>
                 <span class="pill ${pillClass(f.confidence)}">${f.confidence.toFixed(2)}</span>
                 <span class="file-path">${formatBytes(f.size)}</span>
@@ -768,7 +919,10 @@
                   <div style="font-size:15px;font-weight:700;word-break:break-word;">${escapeHtml(selected.name)}</div>
                   <div class="file-path">Sorted/${escapeHtml(selected.category)}</div>
                 </div>
-                <span class="pill ${pillClass(selected.confidence)}">${Math.round(selected.confidence * 100)}%</span>
+                <div style="display:flex;align-items:center;gap:6px;">
+                  <button type="button" class="fav-btn ${selected.favorite ? 'active' : ''}" id="btn-inspector-fav" title="${selected.favorite ? 'Убрать из избранного' : 'В избранное'}">${selected.favorite ? '★' : '☆'}</button>
+                  <span class="pill ${pillClass(selected.confidence)}">${Math.round(selected.confidence * 100)}%</span>
+                </div>
               </div>
 
               <div>
@@ -779,6 +933,22 @@
                 <div class="conf-track">
                   <div class="conf-fill" style="width:${Math.round(selected.confidence * 100)}%;background:${confColor(selected.confidence)};"></div>
                 </div>
+              </div>
+
+              <!-- Tags Panel (PW9) -->
+              <div>
+                <div class="meta-k" style="margin-bottom:6px;">Теги файла (до ${MAX_TAGS_PER_FILE})</div>
+                <div class="tag-list" id="inspector-tags">
+                  ${(selected.tags && selected.tags.length)
+                    ? selected.tags.map(t => `
+                        <span class="tag-chip">#${escapeHtml(t)} <button type="button" class="tag-chip-del" data-del-tag="${escapeHtml(t)}" aria-label="Удалить тег">&times;</button></span>
+                      `).join('')
+                    : '<span style="font-size:12px;color:var(--ink-3);">Тегов пока нет</span>'}
+                </div>
+                <form class="tag-input-row" id="tag-add-form">
+                  <input type="text" class="input" id="tag-input" style="flex:1;height:32px;font-size:12.5px;" placeholder="Например: #экзамен" maxlength="25">
+                  <button type="submit" class="btn btn-secondary btn-sm">Добавить</button>
+                </form>
               </div>
 
               <div class="meta-grid">
@@ -860,6 +1030,64 @@
       });
     });
 
+    root.querySelectorAll('[data-tag-filter]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.tagFilter = btn.dataset.tagFilter || '';
+        saveState();
+        renderApp();
+      });
+    });
+
+    root.querySelectorAll('[data-fav-id]').forEach(btn => {
+      btn.addEventListener('click', e => {
+        e.stopPropagation();
+        const file = state.files.find(x => x.id === btn.dataset.favId);
+        const res = toggleFavorite(file);
+        if (res.ok) {
+          saveState();
+          showToast(res.favorite ? 'Добавлено в избранное' : 'Убрано из избранного');
+          renderApp();
+        }
+      });
+    });
+
+    document.getElementById('btn-inspector-fav')?.addEventListener('click', () => {
+      if (!selected) return;
+      const res = toggleFavorite(selected);
+      if (res.ok) {
+        saveState();
+        showToast(res.favorite ? 'Добавлено в избранное' : 'Убрано из избранного');
+        renderApp();
+      }
+    });
+
+    document.getElementById('tag-add-form')?.addEventListener('submit', e => {
+      e.preventDefault();
+      if (!selected) return;
+      const inp = document.getElementById('tag-input');
+      const res = addTagToFile(selected, inp?.value || '');
+      if (!res.ok) {
+        showToast(res.error);
+        return;
+      }
+      saveState();
+      showToast(`Тег #${res.tag} добавлен`);
+      renderApp();
+    });
+
+    root.querySelectorAll('[data-del-tag]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (!selected) return;
+        const t = btn.dataset.delTag;
+        if (removeTagFromFile(selected, t).ok) {
+          if (state.tagFilter.toLowerCase() === t.toLowerCase()) state.tagFilter = '';
+          saveState();
+          showToast(`Тег #${t} удалён`);
+          renderApp();
+        }
+      });
+    });
+
     root.querySelectorAll('#sorted-list .file-row').forEach(row => {
       row.addEventListener('click', () => {
         state.selectedFileId = row.dataset.fileId;
@@ -886,9 +1114,14 @@
     const tokens = q.toLowerCase().split(/\s+/).filter(Boolean);
 
     const results = tokens.length ? sorted.map(f => {
-      const hay = `${f.name} ${f.category} ${f.reason} ${f.snippet}`.toLowerCase();
+      ensureFileMeta(f);
+      const tagsStr = (f.tags || []).map(t => `#${t} ${t}`).join(' ');
+      const hay = `${f.name} ${f.category} ${f.reason} ${f.snippet} ${tagsStr}`.toLowerCase();
       let score = 0;
-      for (const t of tokens) {
+      for (const rawT of tokens) {
+        const t = rawT.replace(/^#+/, '');
+        if (!t) continue;
+        if ((f.tags || []).some(tg => tg.toLowerCase().includes(t))) score += 5;
         if (f.name.toLowerCase().includes(t)) score += 4;
         if (f.category.toLowerCase().includes(t)) score += 3;
         if (hay.includes(t)) score += 2;
@@ -1300,6 +1533,22 @@
           </div>
         </section>
       </div>
+
+      <!-- PW9: JSON Profile Backup & Restore -->
+      <section class="panel" style="margin-top:4px;">
+        <div class="panel-head">
+          <div>
+            <h2 class="panel-title">Резервное копирование профиля (JSON)</h2>
+            <p class="panel-sub">Экспорт и восстановление файлов, избранного, тегов, истории и настроек с проверкой подписи OptiumPlusFileManager.</p>
+          </div>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+          <button type="button" class="btn btn-primary btn-sm" id="btn-export-backup">Экспорт JSON</button>
+          <input type="file" id="backup-file-input" accept=".json,application/json" hidden>
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-import-backup">Импорт JSON</button>
+          <span style="font-size:12px;color:var(--ink-3);" id="backup-status-hint">Повреждённый JSON отклоняется без изменения текущих данных.</span>
+        </div>
+      </section>
     `;
 
     root.querySelectorAll('[data-del-folder]').forEach(btn => {
@@ -1381,6 +1630,50 @@
           renderApp();
         }
       );
+    });
+
+    document.getElementById('btn-export-backup')?.addEventListener('click', () => {
+      const json = exportProfileBackupJson(state);
+      const blob = new Blob([json], { type: 'application/json;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'optium_profile_backup.json';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Резервная копия сохранена (optium_profile_backup.json)');
+    });
+
+    const backupInp = document.getElementById('backup-file-input');
+    document.getElementById('btn-import-backup')?.addEventListener('click', () => backupInp?.click());
+    backupInp?.addEventListener('change', async e => {
+      const file = e.target.files?.[0];
+      backupInp.value = '';
+      if (!file) return;
+      try {
+        const text = await file.text();
+        const check = validateBackupPayload(text);
+        if (!check.ok) {
+          showToast(check.error);
+          return;
+        }
+        askConfirm(
+          'Восстановить профиль из JSON?',
+          `Будут восстановлены файлы (${check.payload.files.length}), теги, избранное, история и настройки из «${file.name}».`,
+          () => {
+            const res = importProfileBackupJson(text, state);
+            if (!res.ok) {
+              showToast(res.error);
+              return;
+            }
+            saveState();
+            showToast(`Резервная копия восстановлена (файлов: ${res.filesCount})`);
+            renderApp();
+          }
+        );
+      } catch (_) {
+        showToast('Не удалось прочитать файл резервной копии.');
+      }
     });
   }
 
@@ -1533,9 +1826,67 @@
     else if (state.activeTab === 'search') renderSearch(content);
     else if (state.activeTab === 'review') renderReview(content);
     else if (state.activeTab === 'history') renderHistory(content);
+    else if (state.activeTab === 'analytics') renderAnalytics(content);
     else if (state.activeTab === 'settings') renderSettings(content);
     else if (state.activeTab === 'api') renderApi(content);
     else if (state.activeTab === 'subscription') renderSubscription(content);
+  }
+
+  function renderAnalytics(root) {
+    const stats = computeStorageAnalytics(state.files);
+
+    root.innerHTML = `
+      <section class="metrics-grid" aria-label="Сводка аналитики">
+        <div class="metric-card m-queue">
+          <span class="metric-label">Всего файлов</span>
+          <span class="metric-value">${stats.totalFiles}</span>
+        </div>
+        <div class="metric-card m-today">
+          <span class="metric-label">Общий объём</span>
+          <span class="metric-value">${formatBytes(stats.totalBytes)}</span>
+        </div>
+        <div class="metric-card m-review">
+          <span class="metric-label">В избранном (★)</span>
+          <span class="metric-value">${stats.favoritesCount}</span>
+        </div>
+        <div class="metric-card m-errors">
+          <span class="metric-label">Файлов с тегами</span>
+          <span class="metric-value">${stats.taggedFilesCount}</span>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <div>
+            <h2 class="panel-title">Распределение хранилища по категориям</h2>
+            <p class="panel-sub">Объём и доля каждой категории (защита от деления на ноль при пустом списке).</p>
+          </div>
+          <span class="pill pill-neutral">Категорий: ${stats.categories.length}</span>
+        </div>
+
+        ${stats.categories.length ? `
+          <div class="analytics-bars">
+            ${stats.categories.map(c => `
+              <div class="analytics-row">
+                <div class="analytics-row-head">
+                  <strong>${escapeHtml(c.name)}</strong>
+                  <span style="font-family:var(--font-mono);font-size:12px;color:var(--ink-2);">
+                    ${c.count} файл. · ${formatBytes(c.bytes)} · ${c.percent}%
+                  </span>
+                </div>
+                <div class="analytics-bar-track">
+                  <div class="analytics-bar-fill" style="width:${Math.max(2, c.percent)}%;"></div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        ` : `
+          <div style="padding:36px 20px;text-align:center;color:var(--ink-3);">
+            Список файлов пуст — добавьте файлы на вкладке «Главная», чтобы увидеть аналитику хранилища.
+          </div>
+        `}
+      </section>
+    `;
   }
 
   function renderSubscription(root) {
@@ -1852,7 +2203,7 @@
   /* ------------------------------------------------------------------------
      Boot & Global Listeners
      ------------------------------------------------------------------------ */
-  document.addEventListener('DOMContentLoaded', async () => {
+  if (typeof document !== 'undefined') document.addEventListener('DOMContentLoaded', async () => {
     // Full cleanup of all previously created local accounts, emails & sessions (zero pre-seeded accounts)
     const ACCOUNTS_RESET_FLAG = 'optium_accounts_wiped_v5';
     try {
@@ -2403,4 +2754,21 @@
       folderPicker.value = '';
     });
   });
+
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = {
+      ensureFileMeta,
+      normalizeTag,
+      toggleFavorite,
+      addTagToFile,
+      removeTagFromFile,
+      computeStorageAnalytics,
+      exportProfileBackupJson,
+      validateBackupPayload,
+      importProfileBackupJson,
+      classifyLocally,
+      matchesExclusion,
+      createDefaultState
+    };
+  }
 })();
