@@ -234,6 +234,13 @@
 
   function ensureFileMeta(file) {
     if (!file || typeof file !== 'object') return file;
+    if (!file.id || typeof file.id !== 'string' || !file.id.trim()) {
+      file.id = 'f_' + Math.random().toString(16).slice(2, 10);
+    }
+    if (!file.name || typeof file.name !== 'string' || !file.name.trim()) {
+      file.name = 'unnamed_file';
+    }
+    file.size = Math.max(0, Number(file.size) || 0);
     if (typeof file.favorite !== 'boolean') file.favorite = Boolean(file.favorite);
     if (!Array.isArray(file.tags)) file.tags = [];
     else file.tags = file.tags.filter(t => typeof t === 'string' && t.trim().length > 0);
@@ -400,9 +407,9 @@
   }
 
   function computeStorageAnalytics(files) {
-    const list = Array.isArray(files) ? files.map(ensureFileMeta) : [];
+    const list = Array.isArray(files) ? files.map(f => ensureFileMeta({ ...f })) : [];
     const totalFiles = list.length;
-    const totalBytes = list.reduce((sum, f) => sum + (Number(f.size) || 0), 0);
+    const totalBytes = list.reduce((sum, f) => sum + Math.max(0, Number(f.size) || 0), 0);
     const favoritesCount = list.filter(f => f.favorite).length;
     const taggedFilesCount = list.filter(f => f.tags.length > 0).length;
 
@@ -411,7 +418,7 @@
       const cat = f.category || 'Other';
       const cur = map.get(cat) || { name: cat, count: 0, bytes: 0 };
       cur.count += 1;
-      cur.bytes += Number(f.size) || 0;
+      cur.bytes += Math.max(0, Number(f.size) || 0);
       map.set(cat, cur);
     });
 
@@ -585,21 +592,25 @@
     return /(sk-[a-zA-Z0-9]{20,}|AKIA[0-9A-Z]{16}|-----BEGIN (RSA |EC )?PRIVATE KEY-----|ghp_[a-zA-Z0-9]{20,})/i.test(text);
   }
 
-  function classifyLocally(file, text) {
-    const lowerName = file.name.toLowerCase();
+  function classifyLocally(file, text = '') {
+    const safeText = typeof text === 'string' ? text : '';
+    const fileName = String(file?.name || 'unnamed_file');
+    const fileSize = Math.max(0, Number(file?.size) || 0);
+    const lowerName = fileName.toLowerCase();
+    text = safeText;
     // 1. Check remembered filename rules first!
     if (state.filenameRules[lowerName]) {
       return {
         category: state.filenameRules[lowerName],
         confidence: 0.98,
         status: state.settings.autoSort ? 'Sorted' : 'Queued',
-        reason: `Применено сохранённое правило для имени «${file.name}»`
+        reason: `Применено сохранённое правило для имени «${fileName}»`
       };
     }
 
     // 2. Check max file size -> Quarantine
     const maxBytes = (Number(state.settings.maxFileMb) || 256) * 1024 * 1024;
-    if (file.size > maxBytes) {
+    if (fileSize > maxBytes) {
       return {
         category: 'Quarantine',
         confidence: 0.20,
@@ -608,7 +619,7 @@
       };
     }
 
-    const ext = (file.name.split('.').pop() || '').toLowerCase();
+    const ext = (fileName.split('.').pop() || '').toLowerCase();
     let category = 'Other';
     let confidence = 0.52;
     let reason = 'Недостаточно признаков — требуется ручная проверка';
@@ -2768,7 +2779,9 @@
       importProfileBackupJson,
       classifyLocally,
       matchesExclusion,
-      createDefaultState
+      createDefaultState,
+      evaluatePassword,
+      isValidEmail
     };
   }
 })();
