@@ -34,7 +34,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="styles.css?v=6">
+  <link rel="stylesheet" href="styles.css?v=7">
 
   <script type="application/ld+json">
   {
@@ -246,12 +246,13 @@
       <div class="sidebar-footer">
         <div class="user-card" id="sidebar-user-card">
           <div class="user-card-left">
-            <div class="user-avatar" id="user-avatar">K</div>
+            <button type="button" class="user-avatar" id="user-avatar" title="Загрузить свою фотку" aria-label="Сменить фото профиля">K</button><input type="file" id="avatar-picker" accept="image/*" hidden>
             <div style="min-width:0;">
               <div class="user-name" id="user-display-name">kok</div>
               <div class="user-role" id="user-login-tag">@kok</div>
             </div>
           </div>
+          <button type="button" class="avatar-remove" id="btn-avatar-remove" title="Удалить фото" aria-label="Удалить фото профиля" style="display:none;">✕</button>
           <button type="button" class="logout-btn" id="btn-logout">Выйти</button>
         </div>
         <div class="local-status-box">
@@ -375,7 +376,7 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="app.js?v=6"></script>
+  <script src="app.js?v=7"></script>
 </body>
 </html>
 

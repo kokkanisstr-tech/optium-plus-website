@@ -184,7 +184,7 @@ a {
   height: 38px;
   border-radius: 11px;
   background: var(--sidebar-lime);
-  color: #102319;
+  color: #FFFFFF;
   font-weight: 800;
   font-size: 18px;
   display: grid;
@@ -608,7 +608,7 @@ a {
   background: var(--accent);
 }
 
-.metric-card.m-queue::before { background: #9BB865; }
+.metric-card.m-queue::before { background: #8B6BFF; }
 .metric-card.m-today::before { background: var(--ok); }
 .metric-card.m-review::before { background: var(--warn); }
 .metric-card.m-errors::before { background: var(--danger); }
@@ -976,7 +976,7 @@ a {
 .code-box {
   position: relative;
   background: var(--sidebar-bg);
-  color: #E8F2D6;
+  color: #EDE7FF;
   border-radius: var(--r-sm);
   padding: 14px 16px;
   font-family: var(--font-mono);
@@ -991,7 +991,7 @@ a {
   right: 10px;
   border: 1px solid rgba(167, 139, 250, 0.24);
   background: rgba(167, 139, 250, 0.12);
-  color: #E8F2D6;
+  color: #EDE7FF;
   font-family: var(--font-sans);
   font-size: 11.5px;
   font-weight: 600;
@@ -1282,11 +1282,18 @@ a {
 }
 
 .user-avatar {
-  width: 30px;
-  height: 30px;
-  border-radius: 9px;
-  background: var(--sidebar-lime);
-  color: #102319;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  background: linear-gradient(135deg, #7C5CFC, #A78BFA);
+  background-size: cover;
+  background-position: center;
+  box-shadow: 0 0 0 2px rgba(167, 139, 250, 0.35);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+  color: #FFFFFF;
   font-family: var(--font-mono);
   font-size: 12px;
   font-weight: 700;
@@ -1485,7 +1492,7 @@ a {
     padding: 0 4px;
     border-radius: 999px;
     background: var(--sidebar-lime);
-    color: #102319;
+    color: #FFFFFF;
     font-family: var(--font-mono);
     font-size: 10px;
     font-weight: 700;
@@ -1999,4 +2006,30 @@ a {
   border-radius: var(--r-pill);
   background: var(--accent);
   transition: width 0.35s var(--ease);
+}
+.user-avatar:hover {
+  transform: scale(1.08);
+  box-shadow: 0 0 0 3px rgba(167, 139, 250, 0.6);
+}
+
+.user-avatar.has-photo {
+  font-size: 0;
+}
+
+.avatar-remove {
+  border: 0;
+  background: rgba(167, 139, 250, 0.14);
+  color: var(--sidebar-ink);
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  font-size: 11px;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.avatar-remove:hover {
+  background: rgba(224, 125, 120, 0.35);
 }

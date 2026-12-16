@@ -2158,7 +2158,99 @@
     tabReg?.setAttribute('aria-selected', String(!isLogin));
   }
 
+  /* ------------------------------------------------------------------------
+     Profile photo (avatar): upload, crop to square, store locally per account
+     ------------------------------------------------------------------------ */
+  function renderAvatar(user) {
+    const avatar = document.getElementById('user-avatar');
+    const removeBtn = document.getElementById('btn-avatar-remove');
+    if (!avatar || !user) return;
+    const label = user.displayName || user.username || '?';
+    if (user.avatar) {
+      avatar.style.backgroundImage = `url("${user.avatar}")`;
+      avatar.classList.add('has-photo');
+      avatar.textContent = '';
+    } else {
+      avatar.style.backgroundImage = '';
+      avatar.classList.remove('has-photo');
+      avatar.textContent = label.slice(0, 2).toUpperCase();
+    }
+    if (removeBtn) removeBtn.style.display = user.avatar ? 'inline-flex' : 'none';
+  }
+
+  function persistAvatar(dataUrl) {
+    if (!currentUser) return;
+    currentUser.avatar = dataUrl || '';
+    const users = loadUsers();
+    const stored = users.find(u => u.username.toLowerCase() === currentUser.username.toLowerCase());
+    if (stored) {
+      stored.avatar = currentUser.avatar;
+      saveUsers(users);
+    }
+    renderAvatar(currentUser);
+  }
+
+  function fileToAvatarDataUrl(file) {
+    return new Promise((resolve, reject) => {
+      if (!file || !file.type.startsWith('image/')) {
+        reject(new Error('Выберите файл изображения (JPG, PNG, WEBP).'));
+        return;
+      }
+      if (file.size > 8 * 1024 * 1024) {
+        reject(new Error('Фото слишком большое (максимум 8 МБ).'));
+        return;
+      }
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error('Не удалось прочитать файл.'));
+      reader.onload = () => {
+        const img = new Image();
+        img.onerror = () => reject(new Error('Не удалось открыть изображение.'));
+        img.onload = () => {
+          const size = 160;
+          const canvas = document.createElement('canvas');
+          canvas.width = size;
+          canvas.height = size;
+          const ctx = canvas.getContext('2d');
+          const side = Math.min(img.width, img.height);
+          const sx = (img.width - side) / 2;
+          const sy = (img.height - side) / 2;
+          ctx.imageSmoothingQuality = 'high';
+          ctx.drawImage(img, sx, sy, side, side, 0, 0, size, size);
+          resolve(canvas.toDataURL('image/jpeg', 0.86));
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function bindAvatarControls() {
+    const avatar = document.getElementById('user-avatar');
+    const picker = document.getElementById('avatar-picker');
+    const removeBtn = document.getElementById('btn-avatar-remove');
+    if (!avatar || !picker || avatar.dataset.bound) return;
+    avatar.dataset.bound = '1';
+    avatar.addEventListener('click', () => picker.click());
+    picker.addEventListener('change', async () => {
+      const file = picker.files && picker.files[0];
+      picker.value = '';
+      if (!file) return;
+      try {
+        const dataUrl = await fileToAvatarDataUrl(file);
+        persistAvatar(dataUrl);
+        showToast('Фото профиля обновлено.');
+      } catch (err) {
+        showToast(err.message || 'Не удалось загрузить фото.');
+      }
+    });
+    removeBtn?.addEventListener('click', () => {
+      persistAvatar('');
+      showToast('Фото профиля удалено.');
+    });
+  }
+
   function enterAppAsUser(user, welcomeToast = true) {
+    bindAvatarControls();
     currentUser = user;
     resolveWebSubscription(user).then(() => {
       if (state && state.activeTab === 'subscription') {
@@ -2182,7 +2274,7 @@
     const disp = document.getElementById('user-display-name');
     const tag = document.getElementById('user-login-tag');
     const label = user.displayName || user.username;
-    if (avatar) avatar.textContent = label.slice(0, 2).toUpperCase();
+    renderAvatar(user);
     if (disp) disp.textContent = label;
     if (tag) tag.textContent = user.email ? user.email : '@' + user.username;
 
