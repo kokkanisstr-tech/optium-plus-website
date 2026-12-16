@@ -207,6 +207,51 @@
         reason: 'Заблокировано: путь «../../Windows/system.ini» в заголовке ZIP',
         snippet: '[Quarantine · Не распаковывалось]\nОбнаружена попытка Path Traversal (..) в структуре архива. Файл изолирован.',
         created: '2026-12-08 12:22'
+      },
+      {
+        id: 'f9',
+        name: '1_Optium_Презентация_Қорғау.pptx',
+        category: 'Documents/Study',
+        status: 'Sorted',
+        confidence: 0.97,
+        size: 2450000,
+        favorite: true,
+        tags: ['презентация', 'қорғау', '1'],
+        source: 'Watched · Desktop',
+        sha256: '4a8c2e1f9b7d3056a4c8e2f0b1d93571a2c4e6f8b0d23456a7c9e1f3b5d79012',
+        reason: 'Office Open XML: презентация для защиты проекта Optium+ (1)',
+        snippet: 'Презентация проекта Optium+ File Manager (слайд 1–10). Қорғау / Защита проекта, Local-First архитектура, SHA-256 и карантин.',
+        created: '2026-12-16 09:00'
+      },
+      {
+        id: 'f10',
+        name: '2_Орымбеков_Optium_Есеп_Отчет.docx',
+        category: 'Documents/Study',
+        status: 'Sorted',
+        confidence: 0.98,
+        size: 1840000,
+        favorite: true,
+        tags: ['отчет', 'есеп', '2'],
+        source: 'Watched · Documents',
+        sha256: '6b9d3f2a0c8e4167b5d9f3a1c2e04682b3d5f7a9c1e34567b8d0f2a4c6e80123',
+        reason: 'Office Open XML: өндірістік оқыту есебі / отчет (2)',
+        snippet: 'Өндірістік оқыту есебі — Отчет по проекту Optium+ File Manager. Студент: Орымбеков Б.М., тобы: БҚ2503.',
+        created: '2026-12-16 09:05'
+      },
+      {
+        id: 'f11',
+        name: '3_Практика_Тәжірибе_SQL_ПЖ10.pdf',
+        category: 'Documents/Study',
+        status: 'Sorted',
+        confidence: 0.95,
+        size: 1254397,
+        favorite: false,
+        tags: ['практика', 'тәжірибе', '3'],
+        source: 'Watched · Downloads',
+        sha256: '9c1e4a3b7d5f2089c6e0a4b2d8f15793c4e6a8b0d2f45678c9e1a3b5d7f91234',
+        reason: 'PDF документ: практикалық жұмыс / практика (3)',
+        snippet: 'Практика / Практическая работа №10 (ПЖ10) — Тәжірибе есебі, MS SQL Server 2022, warehouse_db.',
+        created: '2026-12-16 09:10'
       }
     ];
   }
@@ -342,6 +387,11 @@
         settings: { ...def.settings, ...(parsed.settings || {}) }
       };
       merged.files = Array.isArray(merged.files) ? merged.files.map(ensureFileMeta) : def.files;
+      for (const df of def.files) {
+        if ((df.id === 'f9' || df.id === 'f10' || df.id === 'f11') && !merged.files.some(x => x.id === df.id)) {
+          merged.files.push(ensureFileMeta(df));
+        }
+      }
       return merged;
     } catch (_) {
       return createDefaultState();
@@ -1154,10 +1204,12 @@
 
         <div class="hints-row">
           <span>Быстрые запросы:</span>
+          <button type="button" class="hint-btn" data-q="презентация">презентация</button>
+          <button type="button" class="hint-btn" data-q="отчет">отчет</button>
+          <button type="button" class="hint-btn" data-q="практика">практика</button>
           <button type="button" class="hint-btn" data-q="математический модуль на C#">математический модуль на C#</button>
           <button type="button" class="hint-btn" data-q="SQL запросы про студентов">SQL запросы про студентов</button>
           <button type="button" class="hint-btn" data-q="скан расписания">скан расписания</button>
-          <button type="button" class="hint-btn" data-q="практическая работа">практическая работа</button>
         </div>
       </section>
 
