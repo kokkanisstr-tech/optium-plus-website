@@ -1839,7 +1839,14 @@
     const label = document.getElementById('theme-label');
     const toggle = document.getElementById('theme-toggle');
     const icon = document.getElementById('theme-icon');
-    if (label) label.textContent = theme === 'dark' ? 'Светлая тема' : 'Тёмная тема';
+    if (label) {
+      const l = (typeof localStorage !== 'undefined' && localStorage.getItem('optium_lang_v1')) || 'ru';
+      label.textContent = l === 'en'
+        ? (theme === 'dark' ? 'Light theme' : 'Dark theme')
+        : l === 'kk'
+          ? (theme === 'dark' ? 'Жарық тақырып' : 'Қараңғы тақырып')
+          : (theme === 'dark' ? 'Светлая тема' : 'Тёмная тема');
+    }
     if (toggle) toggle.setAttribute('aria-pressed', String(theme === 'dark'));
     if (icon) {
       icon.innerHTML = theme === 'dark'
@@ -1893,6 +1900,161 @@
     else if (state.activeTab === 'settings') renderSettings(content);
     else if (state.activeTab === 'api') renderApi(content);
     else if (state.activeTab === 'subscription') renderSubscription(content);
+
+    const activeLang = (() => { try { return localStorage.getItem('optium_lang_v1') || 'ru'; } catch (_) { return 'ru'; } })();
+    if (activeLang !== 'ru') {
+      translateWebsiteTree(document.getElementById('app-shell'), activeLang);
+    }
+  }
+
+  const PHRASE_MAP = {
+    en: [
+      ['РАБОЧАЯ ОБЛАСТЬ', 'WORKSPACE'],
+      ['ПРИЛОЖЕНИЕ', 'APPLICATION'],
+      ['СОРТИРОВКА НА ЭТОМ ПК', 'LOCAL ENGINE'],
+      ['Готово к работе.', 'Ready.'],
+      ['Установить', 'Install'],
+      ['Светлая тема', 'Light theme'],
+      ['Тёмная тема', 'Dark theme'],
+      ['В очереди', 'In queue'],
+      ['Обработано сегодня', 'Processed today'],
+      ['На проверке', 'Needs review'],
+      ['Ошибки и карантин', 'Errors & quarantine'],
+      ['Добавить файлы', 'Add files'],
+      ['Выбрать папку ПК', 'Choose PC folder'],
+      ['Сортировать', 'Sort now'],
+      ['Автосортировка', 'Auto-sort'],
+      ['Открывать папки', 'Open folders'],
+      ['Быстрый доступ к папкам', 'Quick folder access'],
+      ['Категории справочника CategoryCatalog в папке Sorted', 'CategoryCatalog categories inside Sorted'],
+      ['Обновить список', 'Refresh list'],
+      ['Все результаты', 'All results'],
+      ['★ Избранное', '★ Favorites'],
+      ['Документы', 'Documents'],
+      ['Изображения', 'Images'],
+      ['Архивы', 'Archives'],
+      ['Результаты сортировки', 'Sorting results'],
+      ['Нажмите на файл для просмотра SHA-256, причины классификации и извлечённого текста/OCR', 'Click a file to inspect SHA-256, classification reason, and extracted text/OCR'],
+      ['Показано:', 'Shown:'],
+      ['Все теги', 'All tags'],
+      ['Уверенность классификатора', 'Classifier confidence'],
+      ['Теги файла (до 8)', 'File tags (up to 8)'],
+      ['Тегов пока нет', 'No tags yet'],
+      ['Добавить', 'Add'],
+      ['Источник', 'Source'],
+      ['Размер', 'Size'],
+      ['SHA-256 (защита дубликатов)', 'SHA-256 (duplicate guard)'],
+      ['Причина решения', 'Decision reason'],
+      ['Извлечённое содержимое / OCR', 'Extracted content / OCR'],
+      ['Открыть / Скачать', 'Open / Download'],
+      ['Отправить в Review', 'Send to Review'],
+      ['Выберите файл слева для инспекции.', 'Select a file on the left to inspect.'],
+      ['файл.', 'files'],
+      ['Текущий тариф: FREE', 'Current plan: FREE'],
+      ['Базовый Optium+', 'Basic Optium+'],
+      ['Локальная сортировка, SHA-256 и базовый поиск.', 'Local sorting, SHA-256, and basic search.'],
+      ['Ваш текущий план', 'Your current plan'],
+      ['Включено в Owner', 'Included in Owner'],
+      ['Текущий план', 'Current plan'],
+      ['РЕКОМЕНДУЕМЫЙ', 'RECOMMENDED'],
+      ['Расширенные возможности', 'Advanced capabilities'],
+      ['Максимум автоматизации, облачный ИИ и безлимит.', 'Maximum automation, cloud AI, and unlimited access.'],
+      ['✦ Перейти на Premium', '✦ Upgrade to Premium'],
+      ['Активировано (Owner Lifetime Premium)', 'Activated (Owner Lifetime Premium)'],
+      ['Полный доступ ко всем функциям проекта.', 'Full access to all project features.'],
+      ['месяц', 'month'],
+      ['Все возможности бесплатного тарифа FREE', 'Everything in FREE plan'],
+      ['Безлимитный Optium AI без дневных ограничений', 'Unlimited Optium AI without daily limits'],
+      ['Облачный ИИ-анализ (Gemini / OpenAI / Claude)', 'Cloud AI analysis (Gemini / OpenAI / Claude)'],
+      ['Расширенный ИИ-поиск и Vision/OCR для изображений', 'Advanced AI search and Vision/OCR for images'],
+      ['Неограниченное количество наблюдаемых папок', 'Unlimited watch folders'],
+      ['Расширенный экспорт CSV и полные REST/MCP интеграции', 'Extended CSV export and full REST/MCP integrations'],
+      ['Локальная сортировка и добавление файлов', 'Local sorting and file ingestion'],
+      ['SHA-256 защита от дубликатов', 'SHA-256 duplicate protection'],
+      ['Основной Dashboard и быстрый поиск', 'Main Dashboard and quick search'],
+      ['Очередь проверки (Review) и история с откатом', 'Review queue and undoable history'],
+      ['Сбросить демо-данные', 'Reset demo data'],
+      ['Сохранить', 'Save'],
+      ['Экспорт CSV', 'Export CSV'],
+      ['Отменить перемещение', 'Undo move'],
+      ['Повторный анализ', 'Re-analyze'],
+      ['Одобрить', 'Approve']
+    ],
+    kk: [
+      ['РАБОЧАЯ ОБЛАСТЬ', 'ЖҰМЫС АЙМАҒЫ'],
+      ['ПРИЛОЖЕНИЕ', 'ҚОСЫМША'],
+      ['СОРТИРОВКА НА ЭТОМ ПК', 'ЖЕРГІЛІКТІ ҚОЗҒАЛТҚЫШ'],
+      ['Готово к работе.', 'Жұмысқа дайын.'],
+      ['Установить', 'Орнату'],
+      ['Светлая тема', 'Жарық тақырып'],
+      ['Тёмная тема', 'Қараңғы тақырып'],
+      ['В очереди', 'Кезекте'],
+      ['Обработано сегодня', 'Бүгін өңделді'],
+      ['На проверке', 'Тексеруде'],
+      ['Ошибки и карантин', 'Қателер мен карантин'],
+      ['Добавить файлы', 'Файлдар қосу'],
+      ['Выбрать папку ПК', 'ДК бумасын таңдау'],
+      ['Сортировать', 'Сұрыптау'],
+      ['Автосортировка', 'Автосұрыптау'],
+      ['Открывать папки', 'Бумаларды ашу'],
+      ['Быстрый доступ к папкам', 'Бумаларға жылдам кіру'],
+      ['Категории справочника CategoryCatalog в папке Sorted', 'Sorted бумасындағы CategoryCatalog санаттары'],
+      ['Обновить список', 'Тізімді жаңарту'],
+      ['Все результаты', 'Барлық нәтижелер'],
+      ['★ Избранное', '★ Таңдаулылар'],
+      ['Документы', 'Құжаттар'],
+      ['Изображения', 'Суреттер'],
+      ['Архивы', 'Мұрағаттар'],
+      ['Результаты сортировки', 'Сұрыптау нәтижелері'],
+      ['Показано:', 'Көрсетілді:'],
+      ['Все теги', 'Барлық тегтер'],
+      ['Уверенность классификатора', 'Жіктеуші сенімділігі'],
+      ['Тегов пока нет', 'Әзірге тегтер жоқ'],
+      ['Добавить', 'Қосу'],
+      ['Источник', 'Дереккөз'],
+      ['Размер', 'Өлшемі'],
+      ['SHA-256 (защита дубликатов)', 'SHA-256 (қайталанудан қорғау)'],
+      ['Причина решения', 'Шешім себебі'],
+      ['Извлечённое содержимое / OCR', 'Шығарылған мәтін / OCR'],
+      ['Открыть / Скачать', 'Ашу / Жүктеу'],
+      ['Отправить в Review', 'Review-ге жіберу'],
+      ['файл.', 'файл'],
+      ['Текущий тариф: FREE', 'Ағымдағы тариф: FREE'],
+      ['Базовый Optium+', 'Негізгі Optium+'],
+      ['Ваш текущий план', 'Ағымдағы жоспарыңыз'],
+      ['Включено в Owner', 'Owner құрамына кіреді'],
+      ['Текущий план', 'Ағымдағы жоспар'],
+      ['РЕКОМЕНДУЕМЫЙ', 'ҰСЫНЫЛАДЫ'],
+      ['Расширенные возможности', 'Кеңейтілген мүмкіндіктер'],
+      ['✦ Перейти на Premium', '✦ Premium-ға өту'],
+      ['Активировано (Owner Lifetime Premium)', 'Белсендірілген (Owner Lifetime Premium)'],
+      ['Полный доступ ко всем функциям проекта.', 'Жобаның барлық функцияларына толық қолжетімділік.'],
+      ['месяц', 'ай'],
+      ['Сбросить демо-данные', 'Демо деректерді тазарту'],
+      ['Сохранить', 'Сақтау'],
+      ['Экспорт CSV', 'CSV экспорттау'],
+      ['Отменить перемещение', 'Жылжытуды болдырмау'],
+      ['Повторный анализ', 'Қайта талдау'],
+      ['Одобрить', 'Растау']
+    ]
+  };
+
+  function translateWebsiteTree(root, lang) {
+    const pairs = PHRASE_MAP[lang];
+    if (!root || !pairs) return;
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    const nodes = [];
+    let n;
+    while ((n = walker.nextNode())) {
+      if (n.nodeValue && /[А-Яа-яЁё]/.test(n.nodeValue)) nodes.push(n);
+    }
+    for (const node of nodes) {
+      let text = node.nodeValue;
+      for (const [ru, tr] of pairs) {
+        if (text.includes(ru)) text = text.split(ru).join(tr);
+      }
+      if (text !== node.nodeValue) node.nodeValue = text;
+    }
   }
 
   function renderAnalytics(root) {
@@ -2554,7 +2716,10 @@
       if (searchBtn) searchBtn.textContent = dict.searchBtn;
       if (searchInp) searchInp.placeholder = dict.searchPlaceholder;
 
-      if (currentUser) renderApp();
+      if (currentUser && state) {
+        applyTheme(state.theme);
+        renderApp();
+      }
     }
 
     document.querySelectorAll('.lang-btn').forEach(btn => {
